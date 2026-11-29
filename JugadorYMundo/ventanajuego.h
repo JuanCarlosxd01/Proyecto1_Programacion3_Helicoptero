@@ -4,8 +4,6 @@
 #include <QWidget>
 
 class VistaJuego;
-class QLabel;
-class QProgressBar;
 
 class VentanaJuego : public QWidget
 {
@@ -21,9 +19,7 @@ signals:
     void volverAlMenu();
 
 private:
-    VistaJuego   *vista;
-    QLabel       *lblTiempo;
-    QProgressBar *barraCombustible;
+    VistaJuego *vista;
 };
 
-#endif // VENTANAJUEGO_H
+#endif
