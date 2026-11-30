@@ -1,255 +1,234 @@
 #include "helicoptero.h"
-#include "paleta.h"
 #include <QPainter>
-#include <QPainterPath>
-#include <QtMath>
+
+const double DT = 0.016;
+const double EMPUJE = 1150;
+const double ACELERACION = 650;
+const double ROCE_X = 2.2;
+const double ROCE_Y = 1.1;
+const double VELOCIDAD_MAX_X = 280;
+const double VELOCIDAD_MAX_Y = 430;
+const double ALTO_PATAS = 16;
 
 Helicoptero::Helicoptero()
-    : vel(0, 0), impulso(false), direccion(0), angulo(0.0),
-      tanque(100.0), vida(100), estadoActual(Estado::Volando), tiempoRotor(0.0)
 {
-    setScale(ESCALA);
+    velocidadX = 0;
+    velocidadY = 0;
+    angulo = 0;
+    combustible = 100;
+    salud = 100;
+    estado = VOLANDO;
+    subiendo = false;
+    direccion = 0;
+    giroRotor = 0;
+    setZValue(5);
 }
 
 QRectF Helicoptero::boundingRect() const
 {
-    return QRectF(-120, -40, 216, 74);
+    return QRectF(-44, -18, 84, 36);
 }
 
-QPainterPath Helicoptero::construirCuerpo() const
+void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    QPainterPath cuerpo;
-    cuerpo.moveTo(42, 4);
-    cuerpo.cubicTo(42, -16, 22, -24, -2, -24);
-    cuerpo.cubicTo(-26, -24, -36, -12, -36, 0);
-    cuerpo.cubicTo(-36, 12, -22, 18, 0, 18);
-    cuerpo.lineTo(28, 18);
-    cuerpo.cubicTo(38, 18, 42, 12, 42, 4);
-    return cuerpo;
-}
-
-QPainterPath Helicoptero::shape() const
-{
-    QPainterPath forma = construirCuerpo();
-
-    QPainterPath cola;
-    cola.moveTo(-24, -10);
-    cola.lineTo(-104, -14);
-    cola.lineTo(-104, -8);
-    cola.lineTo(-24, 4);
-    cola.closeSubpath();
-    forma.addPath(cola);
-
-    forma.addRect(QRectF(-30, 18, 74, 12));
-    return forma;
-}
-
-void Helicoptero::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
-{
-    p->setRenderHint(QPainter::Antialiasing);
-
-    const bool roto = estadoActual == Estado::Destruido;
-    const QColor carroceria = roto ? QColor(0x3a, 0x34, 0x3c) : QColor(0x3b, 0x35, 0x62);
-    const QColor borde = roto ? QColor(0x55, 0x4e, 0x56) : Paleta::lavanda;
-
-    p->setPen(QPen(borde, 1.6));
-    p->setBrush(carroceria);
-
-    QPainterPath cola;
-    cola.moveTo(-24, -10);
-    cola.lineTo(-104, -14);
-    cola.lineTo(-104, -8);
-    cola.lineTo(-24, 4);
-    cola.closeSubpath();
-    p->drawPath(cola);
-
-    QPainterPath aleta;
-    aleta.moveTo(-96, -12);
-    aleta.lineTo(-110, -34);
-    aleta.lineTo(-116, -34);
-    aleta.lineTo(-108, -9);
-    aleta.closeSubpath();
-    p->drawPath(aleta);
-
-    p->drawPath(construirCuerpo());
-
-    QPainterPath cabina;
-    cabina.moveTo(38, 2);
-    cabina.cubicTo(37, -12, 24, -19, 8, -19);
-    cabina.lineTo(8, 2);
-    cabina.closeSubpath();
-    p->setPen(Qt::NoPen);
-    p->setBrush(roto ? QColor(0x22, 0x20, 0x26) : QColor(0x8f, 0xb8, 0xd8, 200));
-    p->drawPath(cabina);
-
-    if (!roto) {
-        p->setBrush(Paleta::rescate);
-        p->drawRect(QRectF(-34, 4, 38, 5));
+    QColor cuerpo(59, 53, 98);
+    QColor borde(185, 178, 207);
+    if (estado == DESTRUIDO) {
+        cuerpo = QColor(58, 52, 60);
+        borde = QColor(85, 78, 86);
     }
 
-    p->setPen(QPen(borde, 3, Qt::SolidLine, Qt::RoundCap));
-    p->drawLine(QPointF(24, 18), QPointF(26, 28));
-    p->drawLine(QPointF(-14, 18), QPointF(-16, 28));
-    p->drawLine(QPointF(-30, 28), QPointF(44, 28));
+    painter->setPen(QPen(borde, 1));
+    painter->setBrush(cuerpo);
+    painter->drawRect(-40, -4, 24, 5);
+    painter->drawRect(-43, -12, 5, 10);
+    painter->drawEllipse(-18, -10, 36, 20);
 
-    p->setPen(QPen(borde, 4, Qt::SolidLine, Qt::RoundCap));
-    p->drawLine(QPointF(0, -24), QPointF(0, -31));
+    painter->setBrush(QColor(143, 184, 216));
+    painter->drawEllipse(4, -7, 12, 10);
 
-    if (!roto) {
-        p->setPen(Qt::NoPen);
-        p->setBrush(QColor(0xef, 0xe6, 0xd6, 35));
-        p->drawEllipse(QPointF(0, -32), 92, 5);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(QColor(255, 107, 44));
+    painter->drawRect(-14, 2, 16, 3);
 
-        p->setPen(QPen(Paleta::hueso, 2.6, Qt::SolidLine, Qt::RoundCap));
-        for (int i = 0; i < 2; ++i) {
-            double largo = 92 * qCos(tiempoRotor * 38.0 + i * M_PI / 2.0);
-            p->drawLine(QPointF(-largo, -32), QPointF(largo, -32));
-        }
+    painter->setPen(QPen(borde, 2));
+    painter->drawLine(-10, 10, -12, 16);
+    painter->drawLine(10, 10, 12, 16);
+    painter->drawLine(-16, 16, 18, 16);
+    painter->drawLine(0, -10, 0, -14);
 
-        p->setPen(QPen(QColor(0xef, 0xe6, 0xd6, 90), 1.5));
-        p->setBrush(Qt::NoBrush);
-        p->drawEllipse(QPointF(-108, -12), 10, 10);
-
-        p->setPen(Qt::NoPen);
-        p->setBrush(Paleta::ambar);
-        p->drawEllipse(QPointF(22, 20), 3.6, 3.0);
+    if (estado != DESTRUIDO) {
+        int largo = 34 - (giroRotor % 4) * 9;
+        painter->setPen(QPen(QColor(239, 230, 214), 2));
+        painter->drawLine(-largo, -14, largo, -14);
     }
 }
 
-void Helicoptero::setImpulso(bool activo)
+void Helicoptero::reiniciar(double x, double y, double combustibleInicial)
 {
-    impulso = activo;
+    velocidadX = 0;
+    velocidadY = 0;
+    angulo = 0;
+    combustible = combustibleInicial;
+    salud = 100;
+    estado = VOLANDO;
+    subiendo = false;
+    direccion = 0;
+    setRotation(0);
+    setPos(x, y);
 }
 
-void Helicoptero::setDireccion(int dir)
+void Helicoptero::actualizar(double gravedad, double vientoX, double vientoY, double gasto)
 {
-    direccion = qBound(-1, dir, 1);
-}
+    giroRotor++;
 
-void Helicoptero::actualizar(double dt, double gravedad, const QPointF &viento)
-{
-    if (estadoActual == Estado::Destruido) {
-        vel.setY(vel.y() + gravedad * dt);
-        vel.setX(vel.x() * (1.0 - qMin(1.0, ARRASTRE_H * dt)));
-        moveBy(vel.x() * dt, vel.y() * dt);
+    if (estado == DESTRUIDO) {
+        velocidadY = velocidadY + gravedad * DT;
+        moveBy(0, velocidadY * DT);
         return;
     }
 
-    tiempoRotor += dt;
-    const bool hayEmpuje = impulso && tanque > 0.0;
+    bool hayEmpuje = subiendo && combustible > 0;
 
-    if (estadoActual == Estado::Aterrizado) {
+    if (estado == ATERRIZADO) {
         if (!hayEmpuje) {
             update();
             return;
         }
-        estadoActual = Estado::Volando;
+        estado = VOLANDO;
     }
 
-    double ay = gravedad + viento.y();
+    double aceleracionY = gravedad + vientoY;
     if (hayEmpuje)
-        ay -= EMPUJE;
-    double ax = direccion * ACELERACION_H + viento.x();
+        aceleracionY = aceleracionY - EMPUJE;
+    double aceleracionX = direccion * ACELERACION + vientoX;
 
-    vel.setY(vel.y() + ay * dt);
-    vel.setX(vel.x() + ax * dt);
+    velocidadX = velocidadX + aceleracionX * DT;
+    velocidadY = velocidadY + aceleracionY * DT;
 
-    vel.setY(vel.y() - vel.y() * ARRASTRE_V * dt);
-    vel.setX(vel.x() - vel.x() * ARRASTRE_H * dt);
+    velocidadX = velocidadX - velocidadX * ROCE_X * DT;
+    velocidadY = velocidadY - velocidadY * ROCE_Y * DT;
 
-    vel.setY(qBound(-VEL_MAX_V, vel.y(), VEL_MAX_V));
-    vel.setX(qBound(-VEL_MAX_H, vel.x(), VEL_MAX_H));
+    if (velocidadX > VELOCIDAD_MAX_X) velocidadX = VELOCIDAD_MAX_X;
+    if (velocidadX < -VELOCIDAD_MAX_X) velocidadX = -VELOCIDAD_MAX_X;
+    if (velocidadY > VELOCIDAD_MAX_Y) velocidadY = VELOCIDAD_MAX_Y;
+    if (velocidadY < -VELOCIDAD_MAX_Y) velocidadY = -VELOCIDAD_MAX_Y;
 
-    moveBy(vel.x() * dt, vel.y() * dt);
+    moveBy(velocidadX * DT, velocidadY * DT);
 
-    girarSuavemente(dt);
-    gastarCombustible(dt);
-}
-
-void Helicoptero::girarSuavemente(double dt)
-{
-    double objetivo = vel.x() * 0.06 + vel.y() * 0.035;
-    objetivo = qBound(-ANGULO_MAX, objetivo, ANGULO_MAX);
-    angulo += (objetivo - angulo) * qMin(1.0, SUAVIZADO_GIRO * dt);
+    double anguloObjetivo = velocidadX * 0.06 + velocidadY * 0.035;
+    if (anguloObjetivo > 24) anguloObjetivo = 24;
+    if (anguloObjetivo < -24) anguloObjetivo = -24;
+    angulo = angulo + (anguloObjetivo - angulo) * 0.1;
     setRotation(angulo);
+
+    double consumo = 0.5;
+    if (subiendo)
+        consumo = consumo + 2.0;
+    combustible = combustible - consumo * gasto * DT;
+    if (combustible < 0)
+        combustible = 0;
 }
 
-void Helicoptero::gastarCombustible(double dt)
+void Helicoptero::revisarSuelo(double ySuelo, double tolerancia)
 {
-    double gasto = GASTO_BASE;
-    if (impulso)
-        gasto += GASTO_IMPULSO;
-    tanque = qMax(0.0, tanque - gasto * dt);
-}
+    if (y() + ALTO_PATAS < ySuelo)
+        return;
 
-Helicoptero::Estado Helicoptero::revisarSuelo(double ySuelo)
-{
-    const double exceso = alturaPatines() - ySuelo;
-    if (exceso < 0.0)
-        return estadoActual;
-
-    if (estadoActual == Estado::Volando) {
-        if (vel.y() > TOLERANCIA_ATERRIZAJE) {
-            estadoActual = Estado::Destruido;
-            vida = 0;
+    if (estado == VOLANDO) {
+        if (velocidadY > tolerancia) {
+            estado = DESTRUIDO;
+            salud = 0;
         } else {
-            estadoActual = Estado::Aterrizado;
-            angulo = 0.0;
-            setRotation(0.0);
+            estado = ATERRIZADO;
+            angulo = 0;
+            setRotation(0);
         }
     }
 
-    vel = QPointF(0, 0);
-    setY(y() - (alturaPatines() - ySuelo));
-    return estadoActual;
+    velocidadX = 0;
+    velocidadY = 0;
+    setY(ySuelo - ALTO_PATAS);
 }
 
-double Helicoptero::alturaPatines() const
+void Helicoptero::rebotar(int dirX, int dirY)
 {
-    const double izquierdo = mapToScene(QPointF(-30, 28)).y();
-    const double derecho = mapToScene(QPointF(44, 28)).y();
-    return qMax(izquierdo, derecho);
+    if (dirX != 0)
+        velocidadX = dirX * 150;
+    if (dirY != 0)
+        velocidadY = dirY * 120;
+    moveBy(dirX * 5, dirY * 5);
 }
 
-void Helicoptero::recibirDanio(int cantidad)
+void Helicoptero::recibirDanio(int danio)
 {
-    if (estadoActual == Estado::Destruido)
+    if (estado == DESTRUIDO)
         return;
-    vida = qMax(0, vida - cantidad);
-    if (vida == 0)
-        estadoActual = Estado::Destruido;
-}
-
-void Helicoptero::limitarA(const QRectF &zona)
-{
-    if (x() < zona.left()) {
-        setX(zona.left());
-        vel.setX(qMax(0.0, vel.x()));
-    } else if (x() > zona.right()) {
-        setX(zona.right());
-        vel.setX(qMin(0.0, vel.x()));
-    }
-    if (y() < zona.top()) {
-        setY(zona.top());
-        vel.setY(qMax(0.0, vel.y()));
+    salud = salud - danio;
+    if (salud <= 0) {
+        salud = 0;
+        estado = DESTRUIDO;
     }
 }
 
-void Helicoptero::reiniciar(const QPointF &posicion)
+void Helicoptero::repostar(double cantidad)
 {
-    vel = QPointF(0, 0);
-    impulso = false;
-    direccion = 0;
-    angulo = 0.0;
-    tanque = 100.0;
-    vida = 100;
-    estadoActual = Estado::Volando;
-    tiempoRotor = 0.0;
-    setRotation(0.0);
-    setPos(posicion);
+    combustible = combustible + cantidad;
+    if (combustible > 100)
+        combustible = 100;
 }
 
-QPointF Helicoptero::velocidad() const { return vel; }
-double Helicoptero::combustible() const { return tanque; }
-int Helicoptero::salud() const { return vida; }
-Helicoptero::Estado Helicoptero::estado() const { return estadoActual; }
+void Helicoptero::reparar(int cantidad)
+{
+    if (estado == DESTRUIDO)
+        return;
+    salud = salud + cantidad;
+    if (salud > 100)
+        salud = 100;
+}
+
+void Helicoptero::setSubiendo(bool valor)
+{
+    subiendo = valor;
+}
+
+void Helicoptero::setDireccion(int valor)
+{
+    direccion = valor;
+}
+
+void Helicoptero::setSaludYCombustible(int nuevaSalud, double nuevoCombustible)
+{
+    salud = nuevaSalud;
+    combustible = nuevoCombustible;
+}
+
+int Helicoptero::getEstado()
+{
+    return estado;
+}
+
+int Helicoptero::getSalud()
+{
+    return salud;
+}
+
+double Helicoptero::getCombustible()
+{
+    return combustible;
+}
+
+double Helicoptero::getVelocidadX()
+{
+    return velocidadX;
+}
+
+double Helicoptero::getVelocidadY()
+{
+    return velocidadY;
+}
+
+double Helicoptero::getPatas()
+{
+    return y() + ALTO_PATAS;
+}

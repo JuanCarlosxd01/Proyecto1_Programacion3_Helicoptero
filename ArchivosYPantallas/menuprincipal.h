@@ -3,6 +3,7 @@
 
 #include "fondonocturno.h"
 
+class QLabel;
 class OpcionMenu;
 
 class MenuPrincipal : public FondoNocturno
@@ -10,18 +11,21 @@ class MenuPrincipal : public FondoNocturno
     Q_OBJECT
 
 public:
-    explicit MenuPrincipal(QWidget *parent = nullptr);
+    MenuPrincipal(QWidget *parent = nullptr);
 
 signals:
     void jugar();
     void instrucciones();
+    void records();
     void salir();
 
 protected:
     void showEvent(QShowEvent *event) override;
 
 private:
-    OpcionMenu *btnJugar;
+    QLabel *crearEtiqueta(QString texto, QFont fuente, QColor color);
+
+    OpcionMenu *botonJugar;
 };
 
 #endif

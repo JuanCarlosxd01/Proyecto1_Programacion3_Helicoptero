@@ -2,61 +2,46 @@
 #define HELICOPTERO_H
 
 #include <QGraphicsItem>
-#include <QPointF>
+
+enum EstadoHelicoptero { VOLANDO, ATERRIZADO, DESTRUIDO };
 
 class Helicoptero : public QGraphicsItem
 {
 public:
-    enum class Estado { Volando, Aterrizado, Destruido };
-
     Helicoptero();
 
     QRectF boundingRect() const override;
-    QPainterPath shape() const override;
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *opcion, QWidget *widget) override;
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
-    void actualizar(double dt, double gravedad, const QPointF &viento);
-    Estado revisarSuelo(double ySuelo);
-    void reiniciar(const QPointF &posicion);
-    void recibirDanio(int cantidad);
-    void limitarA(const QRectF &zona);
+    void reiniciar(double x, double y, double combustibleInicial);
+    void actualizar(double gravedad, double vientoX, double vientoY, double gasto);
+    void revisarSuelo(double ySuelo, double tolerancia);
+    void rebotar(int dirX, int dirY);
+    void recibirDanio(int danio);
+    void repostar(double cantidad);
+    void reparar(int cantidad);
 
-    void setImpulso(bool activo);
-    void setDireccion(int dir);
+    void setSubiendo(bool valor);
+    void setDireccion(int valor);
+    void setSaludYCombustible(int nuevaSalud, double nuevoCombustible);
 
-    QPointF velocidad() const;
-    double combustible() const;
-    int salud() const;
-    Estado estado() const;
-    double alturaPatines() const;
-
-    static constexpr double TOLERANCIA_ATERRIZAJE = 170.0;
+    int getEstado();
+    int getSalud();
+    double getCombustible();
+    double getVelocidadX();
+    double getVelocidadY();
+    double getPatas();
 
 private:
-    QPainterPath construirCuerpo() const;
-    void girarSuavemente(double dt);
-    void gastarCombustible(double dt);
-
-    static constexpr double ESCALA           = 0.42;
-    static constexpr double EMPUJE           = 1150.0;
-    static constexpr double ACELERACION_H    = 650.0;
-    static constexpr double ARRASTRE_V       = 1.1;
-    static constexpr double ARRASTRE_H       = 2.2;
-    static constexpr double VEL_MAX_V        = 430.0;
-    static constexpr double VEL_MAX_H        = 280.0;
-    static constexpr double ANGULO_MAX       = 24.0;
-    static constexpr double SUAVIZADO_GIRO   = 6.0;
-    static constexpr double GASTO_BASE       = 0.8;
-    static constexpr double GASTO_IMPULSO    = 2.6;
-
-    QPointF vel;
-    bool impulso;
-    int direccion;
+    double velocidadX;
+    double velocidadY;
     double angulo;
-    double tanque;
-    int vida;
-    Estado estadoActual;
-    double tiempoRotor;
+    double combustible;
+    int salud;
+    int estado;
+    bool subiendo;
+    int direccion;
+    int giroRotor;
 };
 
 #endif

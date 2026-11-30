@@ -8,10 +8,13 @@ class OpcionMenu : public QAbstractButton
     Q_OBJECT
 
 public:
-    static constexpr int SANGRIA = 40;
+    static const int SANGRIA = 40;
 
     explicit OpcionMenu(const QString &texto, QWidget *parent = nullptr);
     QSize sizeHint() const override;
+
+signals:
+    void enfocada();
 
 protected:
     void paintEvent(QPaintEvent *event) override;

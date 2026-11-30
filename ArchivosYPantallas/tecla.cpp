@@ -34,8 +34,8 @@ void Tecla::paintEvent(QPaintEvent *)
     p.setPen(QPen(QColor(0x4a, 0x42, 0x70), 1));
     p.drawRoundedRect(cara, 6, 6);
 
-    p.setPen(Paleta::hueso);
-    p.setBrush(Paleta::hueso);
+    p.setPen(COLOR_HUESO);
+    p.setBrush(COLOR_HUESO);
 
     if (flecha == Ninguna) {
         p.setFont(Fuentes::textoFuerte(14));

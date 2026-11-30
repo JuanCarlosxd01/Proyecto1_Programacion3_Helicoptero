@@ -4,15 +4,13 @@
 #include <QWidget>
 #include <QPixmap>
 #include <QTimer>
-#include <QElapsedTimer>
-#include <QPointF>
 
 class FondoNocturno : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit FondoNocturno(QWidget *parent = nullptr);
+    FondoNocturno(QWidget *parent = nullptr);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -20,21 +18,26 @@ protected:
     void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
 
-    void setSombraIzquierda(qreal fraccion);
+    void setSombraIzquierda(double fraccion);
+    void setMostrarHelicoptero(bool mostrar);
+
+private slots:
+    void avanzar();
 
 private:
     void construirEscena();
-    qreal alturaCresta(int capa, qreal x) const;
-    void dibujarHelicoptero(QPainter &p, const QPointF &centro, qreal t);
-    void dibujarReflector(QPainter &p, const QPointF &origen, qreal t);
-    void dibujarBaliza(QPainter &p, qreal t, qreal luzReflector);
+    void pintarMontana(QPainter &pintor, int capa);
+    double alturaMontana(int capa, double x);
+    void dibujarHelicoptero(QPainter &pintor, double x, double y);
+    void dibujarReflector(QPainter &pintor, double x, double y);
 
     QPixmap escena;
     QPixmap primerPlano;
     QTimer animacion;
-    QElapsedTimer reloj;
-    qreal sombraIzquierda;
-    QPointF puntoLuz;
+    double tiempo;
+    double sombraIzquierda;
+    bool mostrarHelicoptero;
+    double luzX;
 };
 
 #endif

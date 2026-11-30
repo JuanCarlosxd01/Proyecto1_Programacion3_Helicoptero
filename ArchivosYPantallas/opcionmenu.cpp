@@ -31,6 +31,7 @@ void OpcionMenu::focusInEvent(QFocusEvent *event)
 {
     QAbstractButton::focusInEvent(event);
     update();
+    emit enfocada();
 }
 
 void OpcionMenu::focusOutEvent(QFocusEvent *event)
@@ -70,11 +71,11 @@ void OpcionMenu::paintEvent(QPaintEvent *)
 
     if (activa) {
         p.setPen(Qt::NoPen);
-        p.setBrush(isDown() ? Paleta::ambar : Paleta::rescate);
+        p.setBrush(isDown() ? COLOR_AMBAR : COLOR_RESCATE);
         p.drawRoundedRect(QRectF(SANGRIA - 30, medio - 2, 22, 4), 2, 2);
     }
 
     p.setFont(font());
-    p.setPen(activa ? Paleta::hueso : Paleta::apagado);
+    p.setPen(activa ? COLOR_HUESO : COLOR_APAGADO);
     p.drawText(r.adjusted(activa ? SANGRIA + 8 : SANGRIA, 0, 0, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
 }

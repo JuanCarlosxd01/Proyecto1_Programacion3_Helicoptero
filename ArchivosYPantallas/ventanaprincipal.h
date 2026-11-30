@@ -6,6 +6,9 @@
 class QStackedWidget;
 class MenuPrincipal;
 class PantallaInstrucciones;
+class SeleccionMision;
+class PantallaResultado;
+class PantallaRecords;
 class VentanaJuego;
 
 class VentanaPrincipal : public QWidget
@@ -13,13 +16,34 @@ class VentanaPrincipal : public QWidget
     Q_OBJECT
 
 public:
-    explicit VentanaPrincipal(QWidget *parent = nullptr);
+    VentanaPrincipal(QWidget *parent = nullptr);
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
+private slots:
+    void mostrarMenu();
+    void mostrarSeleccion();
+    void mostrarInstrucciones();
+    void mostrarRecords();
+    void jugarNivel(int nivel, QString piloto);
+    void continuarPartida(QString piloto);
+    void salirDelJuego();
+    void finalizarPartida();
+    void siguienteNivel();
+    void reintentarNivel();
 
 private:
-    QStackedWidget *pila;
+    QStackedWidget *pantallas;
     MenuPrincipal *menu;
     PantallaInstrucciones *instrucciones;
+    SeleccionMision *seleccion;
+    PantallaResultado *resultado;
+    PantallaRecords *records;
     VentanaJuego *juego;
+
+    QString pilotoActual;
+    int nivelActual;
 };
 
-#endif // VENTANAPRINCIPAL_H
+#endif

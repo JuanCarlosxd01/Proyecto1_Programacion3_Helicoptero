@@ -3,106 +3,109 @@
 #include "tecla.h"
 #include "fuentes.h"
 #include "paleta.h"
-#include <QVBoxLayout>
-#include <QHBoxLayout>
 #include <QGridLayout>
-#include <QLabel>
+#include <QHBoxLayout>
 #include <QKeyEvent>
-#include <QTimer>
-
-namespace {
-QLabel *crearEtiqueta(const QString &texto, const QFont &fuente, const QColor &color, QWidget *padre)
-{
-    QLabel *l = new QLabel(texto, padre);
-    l->setFont(fuente);
-    l->setStyleSheet(QString("color: %1; background: transparent;").arg(color.name()));
-    return l;
-}
-
-QHBoxLayout *filaTeclas(std::initializer_list<QWidget *> teclas)
-{
-    QHBoxLayout *fila = new QHBoxLayout();
-    fila->setSpacing(6);
-    for (QWidget *t : teclas)
-        fila->addWidget(t, 0, Qt::AlignVCenter);
-    fila->addStretch();
-    return fila;
-}
-}
+#include <QLabel>
+#include <QVBoxLayout>
 
 PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(parent)
 {
     setSombraIzquierda(0.78);
 
-    QLabel *titulo = crearEtiqueta("INSTRUCCIONES", Fuentes::titulo(64), Paleta::hueso, this);
+    QLabel *titulo = crearEtiqueta("INSTRUCCIONES", Fuentes::titulo(56), COLOR_HUESO);
 
     QGridLayout *controles = new QGridLayout();
     controles->setHorizontalSpacing(24);
-    controles->setVerticalSpacing(12);
+    controles->setVerticalSpacing(8);
     controles->setColumnMinimumWidth(0, 150);
 
-    auto accion = [this](const QString &t) {
-        QLabel *l = crearEtiqueta(t, Fuentes::textoFuerte(16), Paleta::hueso, this);
-        l->setContentsMargins(0, 3, 0, 0);
-        return l;
-    };
+    controles->addWidget(crearEtiqueta("Elevar", Fuentes::textoFuerte(16), COLOR_HUESO), 0, 0);
+    controles->addLayout(fila(new Tecla("W", this), espacio(), new Tecla(Tecla::Arriba, this)), 0, 1);
 
-    QWidget *separador = new QWidget(this);
-    separador->setFixedWidth(14);
+    controles->addWidget(crearEtiqueta("Moverse", Fuentes::textoFuerte(16), COLOR_HUESO), 1, 0);
+    controles->addLayout(fila(new Tecla("A", this), new Tecla("D", this), espacio(),
+                              new Tecla(Tecla::Izquierda, this), new Tecla(Tecla::Derecha, this)), 1, 1);
 
-    controles->addWidget(accion("Mover"), 0, 0, Qt::AlignVCenter);
-    controles->addLayout(filaTeclas({new Tecla("W", this), new Tecla("A", this),
-                                     new Tecla("S", this), new Tecla("D", this), separador,
-                                     new Tecla(Tecla::Arriba, this), new Tecla(Tecla::Izquierda, this),
-                                     new Tecla(Tecla::Abajo, this), new Tecla(Tecla::Derecha, this)}), 0, 1);
-    controles->addWidget(accion("Reiniciar"), 1, 0, Qt::AlignVCenter);
-    controles->addLayout(filaTeclas({new Tecla("R", this)}), 1, 1);
-    controles->addWidget(accion("Volver al menú"), 2, 0, Qt::AlignVCenter);
-    controles->addLayout(filaTeclas({new Tecla("Esc", this)}), 2, 1);
+    controles->addWidget(crearEtiqueta("Disparar", Fuentes::textoFuerte(16), COLOR_HUESO), 2, 0);
+    controles->addLayout(fila(new Tecla("Espacio", this)), 2, 1);
 
-    QLabel *subtitulo = crearEtiqueta("Cómo se juega", Fuentes::textoFuerte(17), Paleta::hueso, this);
+    controles->addWidget(crearEtiqueta("Pausa y guardar", Fuentes::textoFuerte(16), COLOR_HUESO), 3, 0);
+    controles->addLayout(fila(new Tecla("Esc", this)), 3, 1);
+
+    controles->addWidget(crearEtiqueta("Reiniciar", Fuentes::textoFuerte(16), COLOR_HUESO), 4, 0);
+    controles->addLayout(fila(new Tecla("R", this)), 4, 1);
+
+    QLabel *subtitulo = crearEtiqueta("Cómo se juega", Fuentes::textoFuerte(17), COLOR_HUESO);
     QLabel *objetivo = crearEtiqueta(
-        "El combustible baja con cada segundo de vuelo y cada choque con un obstáculo "
-        "te quita una parte extra. Esquiva todo lo que puedas: cuando el tanque llega "
-        "a cero, la partida termina.",
-        Fuentes::texto(15), Paleta::lavanda, this);
+        "Mantén la tecla para subir y suéltala para bajar. Aterriza suave en las azoteas R "
+        "para subir hasta 4 civiles y llévalos a la base H, donde también reparas el "
+        "helicóptero. Reposta en las estaciones F. Las minas aéreas no se pueden destruir: "
+        "esquívalas. Si tocas el suelo demasiado rápido, el helicóptero se destruye.",
+        Fuentes::texto(15), COLOR_LAVANDA);
     objetivo->setWordWrap(true);
-    objetivo->setFixedWidth(440);
+    objetivo->setFixedWidth(470);
 
-    btnVolver = new OpcionMenu("VOLVER", this);
+    botonVolver = new OpcionMenu("VOLVER", this);
+    connect(botonVolver, SIGNAL(clicked()), this, SIGNAL(volver()));
 
     QVBoxLayout *contenido = new QVBoxLayout();
     contenido->setContentsMargins(OpcionMenu::SANGRIA, 0, 0, 0);
     contenido->setSpacing(0);
     contenido->addWidget(titulo);
-    contenido->addSpacing(26);
+    contenido->addSpacing(18);
     contenido->addLayout(controles);
-    contenido->addSpacing(30);
+    contenido->addSpacing(22);
     contenido->addWidget(subtitulo);
     contenido->addSpacing(8);
     contenido->addWidget(objetivo);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 56, 40, 36);
+    layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 40, 40, 24);
     layout->setSpacing(0);
     layout->addLayout(contenido);
-    layout->addStretch(1);
-    layout->addWidget(btnVolver, 0, Qt::AlignLeft);
+    layout->addStretch();
+    layout->addWidget(botonVolver, 0, Qt::AlignLeft);
+}
 
-    connect(btnVolver, &OpcionMenu::clicked, this, &PantallaInstrucciones::volver);
+QLabel *PantallaInstrucciones::crearEtiqueta(QString texto, QFont fuente, QColor color)
+{
+    QLabel *etiqueta = new QLabel(texto, this);
+    etiqueta->setFont(fuente);
+    etiqueta->setStyleSheet("color: " + color.name() + "; background: transparent;");
+    return etiqueta;
+}
+
+QWidget *PantallaInstrucciones::espacio()
+{
+    QWidget *separador = new QWidget(this);
+    separador->setFixedWidth(14);
+    return separador;
+}
+
+QHBoxLayout *PantallaInstrucciones::fila(QWidget *a, QWidget *b, QWidget *c, QWidget *d, QWidget *e)
+{
+    QHBoxLayout *layout = new QHBoxLayout();
+    layout->setSpacing(6);
+    QWidget *elementos[5] = {a, b, c, d, e};
+    for (int i = 0; i < 5; i++) {
+        if (elementos[i] != nullptr)
+            layout->addWidget(elementos[i]);
+    }
+    layout->addStretch();
+    return layout;
 }
 
 void PantallaInstrucciones::showEvent(QShowEvent *event)
 {
     FondoNocturno::showEvent(event);
-    QTimer::singleShot(0, btnVolver, [this]() { btnVolver->setFocus(Qt::OtherFocusReason); });
+    botonVolver->setFocus();
 }
 
 void PantallaInstrucciones::keyPressEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Escape || event->key() == Qt::Key_Backspace) {
+    if (event->key() == Qt::Key_Escape)
         emit volver();
-        return;
-    }
-    FondoNocturno::keyPressEvent(event);
+    else
+        FondoNocturno::keyPressEvent(event);
 }
