@@ -3,6 +3,9 @@
 
 #include <QGraphicsView>
 #include <QTimer>
+#include <QPointF>
+#include <QElapsedTimer>
+#include <QByteArray>
 #include "nivel.h"
 #include "colarescate.h"
 #include "colamisiles.h"
@@ -16,7 +19,12 @@ class Plataforma;
 class Obstaculo;
 class Enemigo;
 class Misil;
+class NaveEnemiga;
 class HiloFisica;
+class QGraphicsEllipseItem;
+class QGraphicsLineItem;
+class QResizeEvent;
+class QMouseEvent;
 
 class VistaJuego : public QGraphicsView
 {
@@ -27,9 +35,17 @@ public:
     ~VistaJuego();
 
     void iniciar(int numeroNivel, QString nombrePiloto);
+    void iniciarLibre(QString nombrePiloto);
     void continuar(int numeroNivel, QString nombrePiloto, int rescatadosGuardados,
                    int saludGuardada, double combustibleGuardado, int tiempoGuardado, int puntosGuardados);
     void detener();
+    bool pausar();
+    void reanudar();
+    bool guardarPartida();
+    bool cargarEstado(QString nombrePiloto);
+    bool enCurso() const { return heli && !terminado && (timer->isActive() || pausado); }
+    bool enCuentaRegresiva() const { return cuentaRegresiva; }
+    bool tieneGuardadoActual() const { return guardadoActual; }
 
     Nivel *getNivel();
     int getSalud();
@@ -46,6 +62,7 @@ public:
     QString getAviso();
     QString getMotivo();
     bool getGano();
+    bool getModoLibre();
     PilaEventos *getBitacora();
     int getBloquesRam();
     int getColumnasLiberadas();
@@ -55,11 +72,18 @@ signals:
     void cuadroListo();
     void partidaTerminada();
     void salirAlMenu();
+    void pausaSolicitada();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
     void focusOutEvent(QFocusEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
+    void drawForeground(QPainter *painter, const QRectF &rect) override;
 
 private slots:
     void bucle();
@@ -74,6 +98,7 @@ private:
     void revisarPlataforma();
     void moverZonas();
     void moverDrones();
+    void moverNaves();
     void moverTorretas();
     void moverProyectiles();
     void moverMisiles();
@@ -82,7 +107,7 @@ private:
     void registrar(QString texto);
     void mostrarAviso(QString texto);
     void terminar(bool victoria, QString razon);
-    void guardarPartida();
+    void aplicarPersonalizacion();
     void enviarRadar();
 
     Nivel nivel;
@@ -98,6 +123,7 @@ private:
     Obstaculo **drones;
     Enemigo **torretas;
     Misil **misiles;
+    NaveEnemiga **naves;
 
     ColaRescate cabina;
     ColaMisiles colaMisiles;
@@ -111,6 +137,8 @@ private:
     double recargaArma;
     double invulnerable;
     double esperaOleada;
+    double esperaNave;
+    double maxCamaraX;
     double esperaLanzamiento;
     double esperaSinCombustible;
     double tiempoAviso;
@@ -133,6 +161,10 @@ private:
     bool teclaDerecha;
     bool teclaDisparo;
     bool pausado;
+    bool cuentaRegresiva = false;
+    bool guardadoActual = false;
+    QElapsedTimer relojCuenta;
+    int temaFondo = 1;
     bool terminado;
     bool gano;
     bool alertaCombustible;
@@ -140,6 +172,12 @@ private:
     QString aviso;
     QString motivo;
     QBrush fondo;
+    bool modoLibre;
+    double ultimaEscalada;
+    QPointF objetivoMira;
+    QGraphicsEllipseItem *mira;
+    QGraphicsLineItem *miraHorizontal;
+    QGraphicsLineItem *miraVertical;
 };
 
 #endif

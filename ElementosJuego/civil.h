@@ -16,6 +16,7 @@ public:
     QString getNombre();
 
 private:
+    friend class VistaJuego;
     QString nombre;
     QColor ropa;
     int movimiento;

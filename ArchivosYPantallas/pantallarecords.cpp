@@ -14,7 +14,7 @@ PantallaRecords::PantallaRecords(QWidget *parent) : FondoNocturno(parent)
 
     QLabel *titulo = new QLabel("MEJORES PUNTAJES", this);
     titulo->setFont(Fuentes::titulo(56));
-    titulo->setStyleSheet("color: #efe6d6; background: transparent;");
+    titulo->setStyleSheet("color: #e8f4fa; background: transparent;");
 
     columnaPuesto = new QLabel(this);
     columnaNombre = new QLabel(this);
@@ -26,7 +26,7 @@ PantallaRecords::PantallaRecords(QWidget *parent) : FondoNocturno(parent)
     QHBoxLayout *tabla = new QHBoxLayout();
     for (int i = 0; i < 5; i++) {
         columnas[i]->setFont(Fuentes::texto(15));
-        columnas[i]->setStyleSheet("color: #efe6d6; background: transparent;");
+        columnas[i]->setStyleSheet("color: #e8f4fa; background: transparent;");
         columnas[i]->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         tabla->addWidget(columnas[i]);
         tabla->addSpacing(30);
@@ -34,7 +34,7 @@ PantallaRecords::PantallaRecords(QWidget *parent) : FondoNocturno(parent)
     tabla->addStretch();
 
     botonVolver = new OpcionMenu("VOLVER", this);
-    botonVolver->setFont(Fuentes::opcion(24));
+    botonVolver->setFont(Fuentes::textoFuerte(16));
     connect(botonVolver, SIGNAL(clicked()), this, SIGNAL(volver()));
 
     QVBoxLayout *contenido = new QVBoxLayout();

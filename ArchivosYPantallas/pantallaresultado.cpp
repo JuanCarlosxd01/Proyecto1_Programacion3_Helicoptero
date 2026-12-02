@@ -12,20 +12,20 @@ PantallaResultado::PantallaResultado(QWidget *parent) : FondoNocturno(parent)
     setSombraIzquierda(1.05);
     setMostrarHelicoptero(false);
 
-    titulo = crearEtiqueta("", Fuentes::titulo(60), "#efe6d6");
-    subtitulo = crearEtiqueta("", Fuentes::texto(16), "#b9b2cf");
+    titulo = crearEtiqueta("", Fuentes::titulo(60), "#e8f4fa");
+    subtitulo = crearEtiqueta("", Fuentes::texto(16), "#acc9da");
     subtitulo->setWordWrap(true);
     subtitulo->setFixedWidth(420);
-    estadisticas = crearEtiqueta("", Fuentes::textoFuerte(16), "#efe6d6");
-    eventos = crearEtiqueta("", Fuentes::texto(13), "#b9b2cf");
+    estadisticas = crearEtiqueta("", Fuentes::textoFuerte(16), "#e8f4fa");
+    eventos = crearEtiqueta("", Fuentes::texto(13), "#acc9da");
     eventos->setAlignment(Qt::AlignTop | Qt::AlignLeft);
 
     botonSiguiente = new OpcionMenu("SIGUIENTE NIVEL", this);
     botonReintentar = new OpcionMenu("REINTENTAR", this);
     botonMenu = new OpcionMenu("MENU PRINCIPAL", this);
-    botonSiguiente->setFont(Fuentes::opcion(24));
-    botonReintentar->setFont(Fuentes::opcion(24));
-    botonMenu->setFont(Fuentes::opcion(24));
+    botonSiguiente->setFont(Fuentes::textoFuerte(16));
+    botonReintentar->setFont(Fuentes::textoFuerte(16));
+    botonMenu->setFont(Fuentes::textoFuerte(16));
 
     connect(botonSiguiente, SIGNAL(clicked()), this, SIGNAL(siguienteNivel()));
     connect(botonReintentar, SIGNAL(clicked()), this, SIGNAL(reintentar()));
@@ -40,7 +40,7 @@ PantallaResultado::PantallaResultado(QWidget *parent) : FondoNocturno(parent)
     izquierda->addStretch();
 
     QVBoxLayout *derecha = new QVBoxLayout();
-    derecha->addWidget(crearEtiqueta("Bitácora de vuelo (pila)", Fuentes::textoFuerte(14), "#efe6d6"));
+    derecha->addWidget(crearEtiqueta("Bitácora de vuelo (pila)", Fuentes::textoFuerte(14), "#e8f4fa"));
     derecha->addWidget(eventos);
     derecha->addStretch();
 
@@ -70,7 +70,10 @@ void PantallaResultado::mostrar(bool gano, QString motivo, int nivel, QString no
                                 int meta, int puntos, int segundos, int derribos, int impactos, int salud,
                                 PilaEventos *bitacora)
 {
-    if (gano) {
+    if (meta == 0) {
+        titulo->setText("FIN DE SUPERVIVENCIA");
+        titulo->setStyleSheet("color: #ffc861; background: transparent;");
+    } else if (gano) {
         titulo->setText("RESCATE EXITOSO");
         titulo->setStyleSheet("color: #7ed957; background: transparent;");
     } else {
@@ -85,7 +88,8 @@ void PantallaResultado::mostrar(bool gano, QString motivo, int nivel, QString no
     if (segundos % 60 < 10)
         resto = "0" + resto;
 
-    estadisticas->setText("Rescatados:  " + QString::number(rescatados) + " / " + QString::number(meta)
+    QString lineaRescate = meta > 0 ? ("Rescatados:  " + QString::number(rescatados) + " / " + QString::number(meta)) : ("Rescates realizados:  " + QString::number(rescatados));
+    estadisticas->setText(lineaRescate
                           + "\nPuntaje:  " + QString::number(puntos)
                           + "\nTiempo de vuelo:  " + minutos + ":" + resto
                           + "\nDerribos:  " + QString::number(derribos)

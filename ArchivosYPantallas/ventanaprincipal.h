@@ -29,6 +29,11 @@ private slots:
     void jugarNivel(int nivel, QString piloto);
     void continuarPartida(QString piloto);
     void salirDelJuego();
+    void abrirConfiguracion();
+    void abrirPersonalizacion();
+    void continuarDirecto();
+    bool abrirCuenta();
+    void iniciarModoLibre();
     void finalizarPartida();
     void siguienteNivel();
     void reintentarNivel();
@@ -44,6 +49,7 @@ private:
 
     QString pilotoActual;
     int nivelActual;
+    bool invitadoActual;
 };
 
 #endif

@@ -19,6 +19,16 @@ QRectF Obstaculo::boundingRect() const
 
 void Obstaculo::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
+    painter->setRenderHint(QPainter::Antialiasing);
+    if (variante == 1) {
+        painter->setPen(QPen(QColor("#a7c5d8"), 2));
+        painter->setBrush(QColor("#263f51"));
+        painter->drawRoundedRect(QRectF(-13,-6,26,12), 4,4);
+        painter->drawLine(-15,-10,-6,-10); painter->drawLine(6,-10,15,-10);
+        painter->drawLine(-10,-10,-10,-6); painter->drawLine(10,-10,10,-6);
+        painter->setBrush(QColor("#ffad42")); painter->setPen(Qt::NoPen);
+        painter->drawEllipse(QPointF(0,0), 3,3); return;
+    }
     painter->setPen(QPen(QColor(90, 90, 104), 3));
     for (int i = 0; i < 8; i++) {
         double angulo = i * 3.14159 / 4;

@@ -16,6 +16,7 @@ public:
     bool destruido();
 
 private:
+    friend class VistaJuego;
     double cadencia;
     double recarga;
     int vida;

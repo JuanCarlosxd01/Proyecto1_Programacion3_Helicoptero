@@ -2,6 +2,7 @@
 #include "fuentes.h"
 #include "paleta.h"
 #include <QPainter>
+#include <QLinearGradient>
 #include <QKeyEvent>
 #include <QFontMetrics>
 
@@ -9,7 +10,7 @@ OpcionMenu::OpcionMenu(const QString &texto, QWidget *parent)
     : QAbstractButton(parent)
 {
     setText(texto);
-    setFont(Fuentes::opcion(30));
+    setFont(Fuentes::textoFuerte(17));
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_Hover);
@@ -18,7 +19,7 @@ OpcionMenu::OpcionMenu(const QString &texto, QWidget *parent)
 QSize OpcionMenu::sizeHint() const
 {
     QFontMetrics fm(font());
-    return QSize(SANGRIA + 10 + fm.horizontalAdvance(text()) + 4, fm.height() + 14);
+    return QSize(qMax(345, SANGRIA + 28 + fm.horizontalAdvance(text())), qMax(44, fm.height() + 14));
 }
 
 void OpcionMenu::enterEvent(QEnterEvent *event)
@@ -65,17 +66,17 @@ void OpcionMenu::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing);
     p.setRenderHint(QPainter::TextAntialiasing);
 
-    const bool activa = hasFocus();
-    const QRect r = rect();
-    const int medio = r.height() / 2;
-
-    if (activa) {
-        p.setPen(Qt::NoPen);
-        p.setBrush(isDown() ? COLOR_AMBAR : COLOR_RESCATE);
-        p.drawRoundedRect(QRectF(SANGRIA - 30, medio - 2, 22, 4), 2, 2);
-    }
-
-    p.setFont(font());
-    p.setPen(activa ? COLOR_HUESO : COLOR_APAGADO);
-    p.drawText(r.adjusted(activa ? SANGRIA + 8 : SANGRIA, 0, 0, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
+    const bool activa = hasFocus() || underMouse();
+    QRectF r=rect().adjusted(2,2,-2,-2);
+    QLinearGradient g(r.topLeft(),r.bottomRight());
+    g.setColorAt(0, activa ? QColor("#226479") : QColor("#173245"));
+    g.setColorAt(1, activa ? QColor("#174755") : QColor("#102536"));
+    p.setPen(QPen(activa?QColor("#70e6d0"):QColor("#36586b"),1));
+    p.setBrush(isDown()?QBrush(QColor("#2b847d")):QBrush(g)); p.drawRoundedRect(r,8,8);
+    p.setPen(Qt::NoPen); p.setBrush(activa?QColor("#76e9d2"):QColor("#64869b"));
+    p.drawRoundedRect(QRectF(15,r.center().y()-8,4,16),2,2);
+    p.setFont(font()); p.setPen(QColor("#e9f5fc"));
+    p.drawText(rect().adjusted(32,0,-27,0), Qt::AlignVCenter|Qt::AlignLeft,text());
+    p.setPen(QPen(activa?QColor("#b4fff2"):QColor("#658798"),2)); int x=width()-18,y=height()/2;
+    p.drawLine(x-4,y-4,x,y);p.drawLine(x,y,x-4,y+4);
 }

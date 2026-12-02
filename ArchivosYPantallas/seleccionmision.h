@@ -43,6 +43,7 @@ private:
     QLineEdit *campoNombre;
     QLabel *datosPiloto;
     QLabel *descripcion;
+    QLabel *vistaPrevia;
     OpcionMenu *nivel1;
     OpcionMenu *nivel2;
     OpcionMenu *nivel3;

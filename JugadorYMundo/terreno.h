@@ -6,7 +6,7 @@
 
 const int TAM_BLOQUE = 20;
 const int FILAS = 28;
-const int COLUMNAS = 50;
+const int COLUMNAS = 120;
 
 enum TipoBloque { AIRE, SUELO, ROCA, EDIFICIO, AZOTEA };
 enum TipoZona { ZONA_RESCATE, ZONA_BASE, ZONA_COMBUSTIBLE, ZONA_TORRETA, ZONA_DRON };
@@ -44,6 +44,11 @@ private:
     int altoEdificio;
     int posPatron;
 
+    friend class VistaJuego;
+    struct ZonaPendiente { int tipo; double x,y,ancho; int civiles; };
+    ZonaPendiente pendientes[COLUMNAS];
+    int inicioPendiente = 0;
+    int cantidadPendiente = 0;
     bool hayZona;
     int zonaTipo;
     double zonaX;

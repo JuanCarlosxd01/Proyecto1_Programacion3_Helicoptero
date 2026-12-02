@@ -1,5 +1,6 @@
 #include "helicoptero.h"
 #include <QPainter>
+#include "estilovisual.h"
 
 const double DT = 0.016;
 const double EMPUJE = 1150;
@@ -26,13 +27,14 @@ Helicoptero::Helicoptero()
 
 QRectF Helicoptero::boundingRect() const
 {
-    return QRectF(-44, -18, 84, 36);
+    return QRectF(-48, -20, 90, 39);
 }
 
 void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    QColor cuerpo(59, 53, 98);
-    QColor borde(185, 178, 207);
+    QColor cuerpo = EstiloVisual::colorSkin(skin);
+    QColor borde("#c7e0e9");
+    painter->setRenderHint(QPainter::Antialiasing);
     if (estado == DESTRUIDO) {
         cuerpo = QColor(58, 52, 60);
         borde = QColor(85, 78, 86);
@@ -40,15 +42,21 @@ void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWi
 
     painter->setPen(QPen(borde, 1));
     painter->setBrush(cuerpo);
-    painter->drawRect(-40, -4, 24, 5);
-    painter->drawRect(-43, -12, 5, 10);
-    painter->drawEllipse(-18, -10, 36, 20);
-
-    painter->setBrush(QColor(143, 184, 216));
-    painter->drawEllipse(4, -7, 12, 10);
+    QLinearGradient metal(0,-12,0,12);
+    metal.setColorAt(0,cuerpo.lighter(150)); metal.setColorAt(.45,cuerpo); metal.setColorAt(1,cuerpo.darker(180));
+    painter->setBrush(metal); QPainterPath cola;
+    cola.moveTo(-15,-5); cola.lineTo(-39,-8); cola.lineTo(-45,-13); cola.lineTo(-42,3); cola.lineTo(-15,6); cola.closeSubpath(); painter->drawPath(cola);
+    QPainterPath fuselaje; fuselaje.moveTo(-20,4); fuselaje.cubicTo(-24,-9,-8,-13,4,-12); fuselaje.cubicTo(23,-12,30,-2,25,7); fuselaje.cubicTo(20,12,-10,13,-20,4); fuselaje.closeSubpath(); painter->drawPath(fuselaje);
+    QLinearGradient cristal(0,-9,12,8); cristal.setColorAt(0,QColor("#b9edff")); cristal.setColorAt(1,QColor("#163951")); painter->setBrush(cristal);
+    painter->drawRoundedRect(QRectF(3,-9,17,12),4,4);
+    painter->drawRoundedRect(QRectF(-12,-8,11,9),2,2);
+    painter->setPen(QPen(QColor("#163242"),1)); painter->drawLine(9,-8,12,3);
+    painter->setPen(Qt::NoPen); painter->setBrush(QColor("#f7f7ef")); painter->drawRect(-13,5,12,2);
+    painter->drawRect(-8,2,2,8);
+    painter->setBrush(QColor("#72ffd3")); painter->drawEllipse(QPointF(23,6),2,2);
 
     painter->setPen(Qt::NoPen);
-    painter->setBrush(QColor(255, 107, 44));
+    painter->setBrush(cuerpo.lighter(130));
     painter->drawRect(-14, 2, 16, 3);
 
     painter->setPen(QPen(borde, 2));
@@ -58,9 +66,33 @@ void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWi
     painter->drawLine(0, -10, 0, -14);
 
     if (estado != DESTRUIDO) {
-        int largo = 34 - (giroRotor % 4) * 9;
-        painter->setPen(QPen(QColor(239, 230, 214), 2));
-        painter->drawLine(-largo, -14, largo, -14);
+        // Rotor principal con desenfoque visual y giro continuo.
+        painter->save();
+        painter->translate(0, -14);
+        painter->rotate(giroRotor * 18.0);
+        painter->setPen(QPen(QColor(239, 230, 214, 210), 2));
+        painter->drawLine(-35, 0, 35, 0);
+        painter->setPen(QPen(QColor(185, 178, 207, 105), 1));
+        painter->drawLine(-28, -3, 28, -3);
+        painter->drawLine(-28, 3, 28, 3);
+        painter->restore();
+
+        // Rotor de cola animado.
+        painter->save();
+        painter->translate(-42, -8);
+        painter->rotate(giroRotor * 45.0);
+        painter->setPen(QPen(QColor(239, 230, 214), 1.5));
+        painter->drawLine(-5, 0, 5, 0);
+        painter->drawLine(0, -5, 0, 5);
+        painter->restore();
+
+        if (salud < 40 && (giroRotor % 6) < 3) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor(255, 105, 35, 190));
+            painter->drawEllipse(-22, -18, 9, 8);
+            painter->setBrush(QColor(255, 205, 65, 210));
+            painter->drawEllipse(-20, -16, 5, 5);
+        }
     }
 }
 
@@ -81,6 +113,7 @@ void Helicoptero::reiniciar(double x, double y, double combustibleInicial)
 void Helicoptero::actualizar(double gravedad, double vientoX, double vientoY, double gasto)
 {
     giroRotor++;
+    update();
 
     if (estado == DESTRUIDO) {
         velocidadY = velocidadY + gravedad * DT;

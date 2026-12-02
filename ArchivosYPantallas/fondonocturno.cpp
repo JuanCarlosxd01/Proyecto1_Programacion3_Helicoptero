@@ -1,5 +1,7 @@
 #include "fondonocturno.h"
 #include "paleta.h"
+#include "estilovisual.h"
+#include "helicoptero.h"
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -92,38 +94,16 @@ void FondoNocturno::construirEscena()
     QPainter pintor(&escena);
     pintor.setRenderHint(QPainter::Antialiasing);
 
-    QLinearGradient cielo(0, 0, 0, h);
-    cielo.setColorAt(0.0, COLOR_NOCHE);
-    cielo.setColorAt(0.45, COLOR_INDIGO);
-    cielo.setColorAt(0.62, QColor(74, 45, 74));
-    cielo.setColorAt(1.0, QColor(42, 28, 56));
-    pintor.fillRect(0, 0, w, h, cielo);
-
-    QRadialGradient brillo(w * 0.70, h * 0.62, w * 0.65);
-    brillo.setColorAt(0.0, QColor(168, 85, 58, 150));
-    brillo.setColorAt(1.0, QColor(168, 85, 58, 0));
-    pintor.fillRect(0, 0, w, h, brillo);
-
-    srand(2025);
-    pintor.setPen(Qt::NoPen);
-    for (int i = 0; i < 90; i++) {
-        int x = rand() % w;
-        int y = rand() % (h / 2);
-        int brilloEstrella = 40 + rand() % 150;
-        pintor.setBrush(QColor(239, 230, 214, brilloEstrella));
-        pintor.drawEllipse(x, y, 2, 2);
-    }
-    srand(time(nullptr));
-
-    for (int capa = 0; capa < 3; capa++)
-        pintarMontana(pintor, capa);
+    EstiloVisual::paisaje(pintor, QRectF(0,0,w,h), 1);
+    QLinearGradient oscuridad(0,0,w,0); oscuridad.setColorAt(0,QColor("#0a1724")); oscuridad.setColorAt(.47,QColor(10,23,36,190)); oscuridad.setColorAt(1,QColor(10,23,36,10));
+    pintor.fillRect(0,0,w,h,oscuridad);
     pintor.end();
 
     primerPlano = QPixmap(w, h);
     primerPlano.fill(Qt::transparent);
     QPainter pintor2(&primerPlano);
     pintor2.setRenderHint(QPainter::Antialiasing);
-    pintarMontana(pintor2, 3);
+
     pintor2.end();
 }
 
@@ -164,42 +144,11 @@ void FondoNocturno::dibujarReflector(QPainter &pintor, double x, double y)
 
 void FondoNocturno::dibujarHelicoptero(QPainter &pintor, double x, double y)
 {
-    QColor silueta(11, 10, 26);
-    QColor borde(90, 62, 88);
-
     pintor.save();
-    pintor.translate(x, y);
-    pintor.rotate(-5);
-
-    pintor.setPen(QPen(borde, 1));
-    pintor.setBrush(silueta);
-    pintor.drawRect(20, -10, 84, 8);
-    pintor.drawRect(98, -34, 10, 26);
-    pintor.drawEllipse(-44, -24, 82, 44);
-
-    pintor.setPen(Qt::NoPen);
-    pintor.setBrush(QColor(46, 42, 82));
-    pintor.drawEllipse(-38, -16, 30, 22);
-
-    pintor.setPen(QPen(borde, 3));
-    pintor.drawLine(-24, 18, -26, 28);
-    pintor.drawLine(14, 18, 16, 28);
-    pintor.drawLine(-44, 28, 30, 28);
-    pintor.drawLine(0, -24, 0, -31);
-
-    int largo = 92 - ((int)(tiempo * 30) % 4) * 22;
-    pintor.setPen(QPen(QColor(20, 18, 40), 3));
-    pintor.drawLine(-largo, -32, largo, -32);
-
-    if (((int)(tiempo * 10)) % 10 < 2) {
-        pintor.setPen(Qt::NoPen);
-        pintor.setBrush(QColor(255, 64, 64));
-        pintor.drawEllipse(102, -38, 5, 5);
-    }
-
-    pintor.setPen(Qt::NoPen);
-    pintor.setBrush(COLOR_AMBAR);
-    pintor.drawEllipse(-25, 17, 7, 6);
+    pintor.translate(x,y); pintor.scale(3.2,3.2); pintor.rotate(-5);
+    Helicoptero modelo; modelo.setSkin(EstiloVisual::skin());
+    for(int i=0;i<int(tiempo*30)%20;i++) modelo.animarRotor();
+    modelo.paint(&pintor,nullptr,nullptr);
     pintor.restore();
 }
 
@@ -220,9 +169,9 @@ void FondoNocturno::paintEvent(QPaintEvent *)
     pintor.drawPixmap(0, 0, primerPlano);
 
     QLinearGradient sombra(0, 0, width() * sombraIzquierda, 0);
-    sombra.setColorAt(0.0, QColor(16, 20, 43, 225));
-    sombra.setColorAt(0.55, QColor(16, 20, 43, 150));
-    sombra.setColorAt(1.0, QColor(16, 20, 43, 0));
+    sombra.setColorAt(0.0, QColor(8, 19, 30, 210));
+    sombra.setColorAt(0.55, QColor(8, 19, 30, 120));
+    sombra.setColorAt(1.0, QColor(8, 19, 30, 0));
     pintor.fillRect(rect(), sombra);
 
     if (mostrarHelicoptero)

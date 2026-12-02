@@ -14,6 +14,8 @@ public:
     void mover();
 
 private:
+    friend class VistaJuego;
+    int variante = 0;
     double centro;
     double amplitud;
     double tiempo;

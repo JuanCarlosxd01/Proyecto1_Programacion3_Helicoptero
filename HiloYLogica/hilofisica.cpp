@@ -1,6 +1,7 @@
 #include "hilofisica.h"
 #include <cmath>
 #include <cstdlib>
+#include <QRandomGenerator>
 
 const double VELOCIDAD_MISIL = 240;
 
@@ -127,8 +128,8 @@ void HiloFisica::calcularTurbulencia()
     contador++;
     if (contador >= 60) {
         contador = 0;
-        objetivoX = (rand() % 200 - 100) / 100.0 * turbulencia;
-        objetivoY = (rand() % 200 - 100) / 100.0 * turbulencia * 0.8;
+        objetivoX = (QRandomGenerator::global()->bounded(200) - 100) / 100.0 * turbulencia;
+        objetivoY = (QRandomGenerator::global()->bounded(200) - 100) / 100.0 * turbulencia * 0.8;
     }
 
     turbulenciaX = turbulenciaX + (objetivoX - turbulenciaX) * 0.04;

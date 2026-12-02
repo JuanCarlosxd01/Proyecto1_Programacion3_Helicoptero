@@ -1,6 +1,12 @@
 #include "ventanajuego.h"
 #include "vistajuego.h"
 #include "fuentes.h"
+#include "estilovisual.h"
+#include "audiomanager.h"
+#include <QDialog>
+#include <QPushButton>
+#include <QSlider>
+#include <QMessageBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QProgressBar>
@@ -9,7 +15,7 @@
 VentanaJuego::VentanaJuego(QWidget *parent) : QWidget(parent)
 {
     setAttribute(Qt::WA_StyledBackground, true);
-    setStyleSheet("VentanaJuego { background-color: #10142b; }");
+    setStyleSheet("VentanaJuego { background-color: #0b1c29; }" + EstiloVisual::estiloDialogo());
 
     vista = new VistaJuego(this);
 
@@ -24,23 +30,23 @@ VentanaJuego::VentanaJuego(QWidget *parent) : QWidget(parent)
     etiquetaMemoria = crearEtiqueta("", 12);
     etiquetaPuntos->setStyleSheet("color: #ffc861; background: transparent;");
     etiquetaAviso->setStyleSheet("color: #ffc861; background: transparent;");
-    etiquetaEvento->setStyleSheet("color: #b9b2cf; background: transparent;");
-    etiquetaNombre->setStyleSheet("color: #b9b2cf; background: transparent;");
-    etiquetaMemoria->setStyleSheet("color: #8f89a8; background: transparent;");
+    etiquetaEvento->setStyleSheet("color: #acc9da; background: transparent;");
+    etiquetaNombre->setStyleSheet("color: #acc9da; background: transparent;");
+    etiquetaMemoria->setStyleSheet("color: #83a6b7; background: transparent;");
 
     barraSalud = new QProgressBar(this);
     barraSalud->setRange(0, 100);
     barraSalud->setFormat("Salud %v");
     barraSalud->setFixedWidth(150);
-    barraSalud->setStyleSheet("QProgressBar { color: white; background: #241f45; border: none; border-radius: 4px; text-align: center; }"
-                              "QProgressBar::chunk { background: #7ed957; border-radius: 4px; }");
+    barraSalud->setStyleSheet("QProgressBar { color: white; background: #203d4c; border: none; border-radius: 4px; text-align: center; }"
+                              "QProgressBar::chunk { background: #77d99c; border-radius: 4px; }");
 
     barraCombustible = new QProgressBar(this);
     barraCombustible->setRange(0, 100);
     barraCombustible->setFormat("Combustible %v %");
     barraCombustible->setFixedWidth(150);
-    barraCombustible->setStyleSheet("QProgressBar { color: white; background: #241f45; border: none; border-radius: 4px; text-align: center; }"
-                                    "QProgressBar::chunk { background: #5bc0eb; border-radius: 4px; }");
+    barraCombustible->setStyleSheet("QProgressBar { color: white; background: #203d4c; border: none; border-radius: 4px; text-align: center; }"
+                                    "QProgressBar::chunk { background: #53c7e1; border-radius: 4px; }");
 
     QHBoxLayout *fila1 = new QHBoxLayout();
     fila1->addWidget(etiquetaNivel);
@@ -53,6 +59,11 @@ VentanaJuego::VentanaJuego(QWidget *parent) : QWidget(parent)
     fila1->addWidget(etiquetaPuntos);
     fila1->addSpacing(16);
     fila1->addWidget(etiquetaTiempo);
+    QPushButton *pausa = new QPushButton("Ⅱ  PAUSA",this);
+    pausa->setFocusPolicy(Qt::NoFocus); pausa->setCursor(Qt::PointingHandCursor);
+    pausa->setToolTip("Pausar misión (Esc / P)"); fila1->addWidget(pausa);
+    connect(pausa,&QPushButton::clicked,this,[this](){if(vista->pausar()) mostrarPausa();});
+    connect(vista,&VistaJuego::pausaSolicitada,this,&VentanaJuego::mostrarPausa,Qt::QueuedConnection);
 
     QHBoxLayout *fila2 = new QHBoxLayout();
     fila2->addWidget(etiquetaNombre);
@@ -67,11 +78,11 @@ VentanaJuego::VentanaJuego(QWidget *parent) : QWidget(parent)
     fila3->addWidget(etiquetaMemoria);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(10, 6, 10, 6);
-    layout->setSpacing(4);
+    layout->setContentsMargins(14, 10, 14, 10);
+    layout->setSpacing(7);
     layout->addLayout(fila1);
     layout->addLayout(fila2);
-    layout->addWidget(vista, 0, Qt::AlignCenter);
+    layout->addWidget(vista, 1);
     layout->addLayout(fila3);
 
     connect(vista, SIGNAL(cuadroListo()), this, SLOT(actualizarHUD()));
@@ -83,13 +94,19 @@ QLabel *VentanaJuego::crearEtiqueta(QString texto, int tamano)
 {
     QLabel *etiqueta = new QLabel(texto, this);
     etiqueta->setFont(Fuentes::textoFuerte(tamano));
-    etiqueta->setStyleSheet("color: #efe6d6; background: transparent;");
+    etiqueta->setStyleSheet("color: #e8f4fa; background: transparent;");
     return etiqueta;
 }
 
 void VentanaJuego::iniciar(int nivel, QString piloto)
 {
     vista->iniciar(nivel, piloto);
+    actualizarHUD();
+}
+
+void VentanaJuego::iniciarLibre(QString piloto)
+{
+    vista->iniciarLibre(piloto);
     actualizarHUD();
 }
 
@@ -112,10 +129,10 @@ VistaJuego *VentanaJuego::getVista()
 void VentanaJuego::actualizarHUD()
 {
     Nivel *nivel = vista->getNivel();
-    int tiempo = vista->getTiempoRestante();
+    int tiempo = vista->getModoLibre() ? vista->getSegundos() : vista->getTiempoRestante();
 
-    etiquetaNivel->setText("Nivel " + QString::number(nivel->numero));
-    etiquetaNombre->setText(nivel->nombre);
+    etiquetaNivel->setText(vista->getModoLibre() ? "MODO LIBRE" : "Nivel " + QString::number(nivel->numero));
+    etiquetaNombre->setText(vista->getModoLibre() ? "Sobrevive y supera tu récord" : nivel->nombre);
     barraSalud->setValue(vista->getSalud());
     barraCombustible->setValue((int)vista->getCombustible());
 
@@ -123,15 +140,18 @@ void VentanaJuego::actualizarHUD()
     if (tiempo % 60 < 10)
         segundos = "0" + segundos;
     etiquetaTiempo->setText(QString::number(tiempo / 60) + ":" + segundos);
-    if (tiempo < 30)
+    if (!vista->getModoLibre() && tiempo < 30)
         etiquetaTiempo->setStyleSheet("color: #ff5a4e; background: transparent;");
     else
-        etiquetaTiempo->setStyleSheet("color: #efe6d6; background: transparent;");
+        etiquetaTiempo->setStyleSheet("color: #e8f4fa; background: transparent;");
 
-    etiquetaRescate->setText("Rescatados " + QString::number(vista->getRescatados()) + "/"
-                             + QString::number(nivel->metaCiviles) + "   A bordo "
-                             + QString::number(vista->getABordo()) + "/4");
-    etiquetaPuntos->setText(QString::number(vista->getPuntaje()) + " pts");
+    if (vista->getModoLibre())
+        etiquetaRescate->setText("Rescates " + QString::number(vista->getRescatados()) + "   A bordo " + QString::number(vista->getABordo()) + "/4");
+    else
+        etiquetaRescate->setText("Rescatados " + QString::number(vista->getRescatados()) + "/"
+                                 + QString::number(nivel->metaCiviles) + "   A bordo "
+                                 + QString::number(vista->getABordo()) + "/4");
+    etiquetaPuntos->setText(QString::number(vista->getPuntaje()) + " pts  |  " + QString::number(vista->getImpactos()) + " impactos");
     etiquetaRadar->setText(vista->getRadar() + "   Vel. vertical "
                            + QString::number((int)vista->getVelocidadVertical()) + " (máx "
                            + QString::number((int)nivel->toleranciaAterrizaje) + ")");
@@ -145,4 +165,39 @@ void VentanaJuego::actualizarHUD()
     etiquetaMemoria->setText("RAM terreno: " + QString::number(vista->getBloquesRam()) + " bloques   liberadas: "
                              + QString::number(vista->getColumnasLiberadas()) + " col.   proyectiles: "
                              + QString::number(vista->getProyectiles()));
+}
+
+void VentanaJuego::mostrarPausa()
+{
+    if (dialogoPausaAbierto || !isVisible() || !vista->enCurso() || vista->enCuentaRegresiva()) return;
+    dialogoPausaAbierto=true;
+    QDialog d(this);d.setWindowTitle("Control de misión");d.setMinimumWidth(460);
+    d.setStyleSheet(EstiloVisual::estiloDialogo());
+    QVBoxLayout *l=new QVBoxLayout(&d);l->setContentsMargins(26,24,26,24);l->setSpacing(12);
+    QLabel *kicker=new QLabel("CENTRO DE OPERACIONES • HELICOPTER RESCUE",&d);
+    kicker->setStyleSheet("color:#68deca;font-size:12px;font-weight:bold;");l->addWidget(kicker);
+    QLabel *titulo=new QLabel("MISIÓN EN PAUSA",&d);titulo->setStyleSheet("font-size:28px;font-weight:bold;color:#e7f9ff;");l->addWidget(titulo);
+    QLabel *info=new QLabel(QString("Rescatados: %1   |   A bordo: %2   |   Puntos: %3").arg(vista->getRescatados()).arg(vista->getABordo()).arg(vista->getPuntaje()),&d);l->addWidget(info);
+    AudioManager *audio=AudioManager::instancia();
+    auto volumen=[&](QString nombre,int valor,void (AudioManager::*setter)(int)){
+        QHBoxLayout *fila=new QHBoxLayout();QLabel *texto=new QLabel(nombre,&d);texto->setMinimumWidth(70);fila->addWidget(texto);
+        QSlider *s=new QSlider(Qt::Horizontal,&d);s->setRange(0,100);s->setValue(valor);fila->addWidget(s,1);
+        QLabel *num=new QLabel(QString::number(valor)+"%",&d);num->setMinimumWidth(42);fila->addWidget(num);l->addLayout(fila);
+        connect(s,&QSlider::valueChanged,audio,setter);connect(s,&QSlider::valueChanged,num,[num](int v){num->setText(QString::number(v)+"%");});
+    };
+    volumen("Música",audio->volumenMusica(),&AudioManager::setVolumenMusica);
+    volumen("Efectos",audio->volumenEfectos(),&AudioManager::setVolumenEfectos);
+    QPushButton *seguir=new QPushButton("▶  CONTINUAR MISIÓN",&d);
+    seguir->setStyleSheet("background:#23786f;border-color:#68ddc9;");l->addWidget(seguir);
+    QPushButton *guardar=new QPushButton("GUARDAR PARTIDA",&d);l->addWidget(guardar);
+    QPushButton *cerrar=new QPushButton("GUARDAR Y CERRAR PARTIDA",&d);l->addWidget(cerrar);
+    QPushButton *menu=new QPushButton("SALIR AL MENÚ SIN GUARDAR",&d);l->addWidget(menu);
+    QLabel *mensaje=new QLabel("La simulación permanece detenida.",&d);mensaje->setWordWrap(true);l->addWidget(mensaje);
+    connect(seguir,&QPushButton::clicked,&d,&QDialog::accept);
+    connect(guardar,&QPushButton::clicked,&d,[&](){mensaje->setText(vista->guardarPartida()?"✓ Partida guardada. Puedes continuar cuando quieras.":"No se pudo guardar. Intenta nuevamente.");});
+    connect(cerrar,&QPushButton::clicked,&d,[&](){if(vista->guardarPartida())d.done(2);else mensaje->setText("No se pudo guardar. Tu partida sigue en pausa.");});
+    connect(menu,&QPushButton::clicked,&d,[&](){if(QMessageBox::question(&d,"Salir","¿Volver al menú sin guardar los cambios recientes?")==QMessageBox::Yes)d.done(2);});
+    seguir->setFocus(); int accion=d.exec();dialogoPausaAbierto=false;
+    if(accion==2){vista->detener();emit volverAlMenu();return;}
+    vista->reanudar();
 }

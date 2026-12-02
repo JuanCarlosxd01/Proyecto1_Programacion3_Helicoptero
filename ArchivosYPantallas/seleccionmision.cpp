@@ -1,6 +1,9 @@
 #include "seleccionmision.h"
 #include "opcionmenu.h"
 #include "gestorarchivos.h"
+#include "partidaguardada.h"
+#include "estilovisual.h"
+#include <QHBoxLayout>
 #include "nivel.h"
 #include "fuentes.h"
 #include <QKeyEvent>
@@ -12,40 +15,41 @@ SeleccionMision::SeleccionMision(QWidget *parent) : FondoNocturno(parent)
 {
     setSombraIzquierda(0.8);
 
-    QLabel *titulo = crearEtiqueta("MISIONES", Fuentes::titulo(56), "#efe6d6");
-    QLabel *etiquetaNombre = crearEtiqueta("Nombre del piloto", Fuentes::textoFuerte(15), "#b9b2cf");
+    QLabel *titulo = crearEtiqueta("MISIONES", Fuentes::titulo(56), "#e8f4fa");
+    QLabel *etiquetaNombre = crearEtiqueta("Nombre del piloto", Fuentes::textoFuerte(15), "#acc9da");
 
     campoNombre = new QLineEdit(this);
     campoNombre->setFont(Fuentes::textoFuerte(17));
     campoNombre->setMaxLength(20);
+    campoNombre->setReadOnly(true);
     campoNombre->setFixedWidth(300);
     campoNombre->setPlaceholderText("Escribe tu nombre");
-    campoNombre->setStyleSheet("QLineEdit { color: #efe6d6; background: #2a2448; border: 1px solid #4a4270;"
+    campoNombre->setStyleSheet("QLineEdit { color: #e8f4fa; background: #2a2448; border: 1px solid #4a4270;"
                                " border-radius: 6px; padding: 6px 10px; }"
                                "QLineEdit:focus { border: 1px solid #ff6b2c; }");
 
-    datosPiloto = crearEtiqueta("", Fuentes::texto(13), "#8f89a8");
+    datosPiloto = crearEtiqueta("", Fuentes::texto(13), "#8cb3c7");
 
     Nivel datos;
     datos.cargar(1);
-    nivel1 = new OpcionMenu(datos.nombre.toUpper(), this);
+    nivel1 = new OpcionMenu("01  |  " + datos.nombre.toUpper(), this);
     datos.cargar(2);
-    nivel2 = new OpcionMenu(datos.nombre.toUpper(), this);
+    nivel2 = new OpcionMenu("02  |  " + datos.nombre.toUpper(), this);
     datos.cargar(3);
-    nivel3 = new OpcionMenu(datos.nombre.toUpper(), this);
+    nivel3 = new OpcionMenu("03  |  " + datos.nombre.toUpper(), this);
     botonContinuar = new OpcionMenu("CONTINUAR PARTIDA GUARDADA", this);
     botonVolver = new OpcionMenu("VOLVER", this);
 
-    nivel1->setFont(Fuentes::opcion(24));
-    nivel2->setFont(Fuentes::opcion(24));
-    nivel3->setFont(Fuentes::opcion(24));
-    botonContinuar->setFont(Fuentes::opcion(24));
-    botonVolver->setFont(Fuentes::opcion(24));
+    nivel1->setFont(Fuentes::textoFuerte(16));
+    nivel2->setFont(Fuentes::textoFuerte(16));
+    nivel3->setFont(Fuentes::textoFuerte(16));
+    botonContinuar->setFont(Fuentes::textoFuerte(16));
+    botonVolver->setFont(Fuentes::textoFuerte(16));
 
-    descripcion = crearEtiqueta("", Fuentes::texto(14), "#b9b2cf");
+    descripcion = crearEtiqueta("", Fuentes::texto(14), "#acc9da");
     descripcion->setWordWrap(true);
     descripcion->setFixedWidth(480);
-    descripcion->setMinimumHeight(60);
+    descripcion->setMinimumHeight(105);
     descripcion->setContentsMargins(OpcionMenu::SANGRIA, 0, 0, 0);
 
     connect(nivel1, SIGNAL(clicked()), this, SLOT(elegirNivel1()));
@@ -69,7 +73,7 @@ SeleccionMision::SeleccionMision(QWidget *parent) : FondoNocturno(parent)
     contenido->addSpacing(6);
     contenido->addWidget(datosPiloto);
 
-    QVBoxLayout *layout = new QVBoxLayout(this);
+    QVBoxLayout *layout = new QVBoxLayout();
     layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 40, 40, 24);
     layout->setSpacing(0);
     layout->addLayout(contenido);
@@ -80,8 +84,17 @@ SeleccionMision::SeleccionMision(QWidget *parent) : FondoNocturno(parent)
     layout->addWidget(botonContinuar, 0, Qt::AlignLeft);
     layout->addSpacing(8);
     layout->addWidget(descripcion);
+    // La tarjeta visual está a la derecha de la selección y se actualiza al enfocar nivel.
+    vistaPrevia = new QLabel(this);
+    vistaPrevia->setAlignment(Qt::AlignCenter);
+    vistaPrevia->setFixedSize(410,265);
+    vistaPrevia->setStyleSheet("background:#102536;border:1px solid #527887;border-radius:9px;");
     layout->addStretch();
     layout->addWidget(botonVolver, 0, Qt::AlignLeft);
+    QHBoxLayout *principal = new QHBoxLayout(this); principal->setContentsMargins(0,0,32,0);
+    principal->addLayout(layout,1);
+    principal->addWidget(vistaPrevia,0,Qt::AlignVCenter);
+    describir(1);
 }
 
 QLabel *SeleccionMision::crearEtiqueta(QString texto, QFont fuente, QString color)
@@ -122,7 +135,7 @@ void SeleccionMision::actualizarPiloto()
 
     int nivel, rescatados, salud, tiempo, puntos;
     double combustible;
-    bool hayPartida = archivos.cargarPartida(getPiloto(), nivel, rescatados, salud, combustible, tiempo, puntos);
+    bool hayPartida = PartidaGuardada::existe(getPiloto()) || archivos.cargarPartida(getPiloto(), nivel, rescatados, salud, combustible, tiempo, puntos);
     botonContinuar->setVisible(hayPartida);
 }
 
@@ -130,8 +143,15 @@ void SeleccionMision::describir(int numero)
 {
     Nivel datos;
     datos.cargar(numero);
-    descripcion->setText(datos.historia + "\nMeta: " + QString::number(datos.metaCiviles)
-                         + " civiles en " + QString::number(datos.tiempoLimite / 60) + " minutos.");
+    QPixmap tarjeta(406,261);
+    QPainter p(&tarjeta);EstiloVisual::paisaje(p,QRectF(0,0,406,261),numero);
+    QLinearGradient velo(0,120,0,261);velo.setColorAt(0,QColor(7,18,29,0));velo.setColorAt(1,QColor(7,18,29,245));p.fillRect(tarjeta.rect(),velo);
+    p.setPen(QColor("#85efd7"));p.setFont(Fuentes::textoFuerte(14));p.drawText(QRect(15,12,380,30),Qt::AlignLeft,QString("OPERACIÓN 0%1").arg(numero));
+    p.setFont(Fuentes::textoFuerte(21));p.setPen(QColor("#ecf8ff"));p.drawText(QRect(15,180,376,42),Qt::AlignLeft|Qt::TextWordWrap,datos.nombre);
+    p.setFont(Fuentes::texto(14));p.setPen(QColor("#bcdce8"));p.drawText(QRect(15,230,376,20),Qt::AlignLeft,QString("%1 CIVILES  •  %2 S").arg(datos.metaCiviles).arg(datos.tiempoLimite));
+    p.end();vistaPrevia->setPixmap(tarjeta);
+    descripcion->setText(QString("NIVEL %1  /  ").arg(numero) + (numero==1?"INICIAL":numero==2?"AVANZADO":"EXTREMO") + "\n" + datos.historia + "\nMeta: " + QString::number(datos.metaCiviles)
+                         + " civiles en " + QString::number(datos.tiempoLimite) + " segundos.");
 }
 
 void SeleccionMision::elegirNivel1() { emit iniciarNivel(1, getPiloto()); }

@@ -28,13 +28,13 @@ void Nivel::cargar(int numeroNivel)
         nombre = "Zona Urbana Sitiada";
         historia = "La ciudad quedó atrapada entre dos frentes. Aterriza en las azoteas, "
                    "recoge a los civiles y llévalos a la base de evacuación.";
-        patron = "LRLTLOLELRLTLBLFLOLELRLTLOLB";
+        patron = "LRLTLBLFLOLELRLTLOLBLF";
         metaCiviles = 5;
         tiempoLimite = 150;
         cadenciaTorreta = 1.8;
         velocidadBala = 260;
         danioBala = 8;
-        minasPorZona = 2;
+        minasPorZona = 4;
         danioMina = 20;
         probabilidadTorretaTecho = 50;
         colorCielo = QColor(16, 20, 43);
@@ -45,17 +45,17 @@ void Nivel::cargar(int numeroNivel)
         nombre = "Valle de Conflicto";
         historia = "Un viento constante baja por el valle y te empuja hacia los obstáculos. "
                    "El combustible no alcanza: reposta en las estaciones del camino.";
-        patron = "LRLTLFLOLELTRLOLBLFLTLRLOLELBLF";
+        patron = "LRLFLTLOLBLFLELTRLOLBLFLTLRLOLELBLF";
         metaCiviles = 10;
         tiempoLimite = 210;
         vientoX = 110;
         vientoY = 30;
         combustibleInicial = 60;
         gastoCombustible = 1.35;
-        cadenciaTorreta = 1.4;
+        cadenciaTorreta = 1.2;
         velocidadBala = 300;
         danioBala = 10;
-        minasPorZona = 2;
+        minasPorZona = 5;
         danioMina = 25;
         probabilidadTorretaTecho = 65;
         colorCielo = QColor(18, 29, 44);
@@ -66,7 +66,7 @@ void Nivel::cargar(int numeroNivel)
         nombre = "Base Enemiga bajo Tormenta";
         historia = "La tormenta cubre la base enemiga. Turbulencias, artillería pesada y "
                    "misiles guiados. Cualquier aterrizaje brusco es fatal.";
-        patron = "LRLTLOLFLELTRLOLBLTLOLRLFLTLELB";
+        patron = "LRLFLOTBLFLELTRLOLBLTLOLRLFLTLELB";
         metaCiviles = 15;
         tiempoLimite = 270;
         gravedad = 560;
@@ -75,10 +75,10 @@ void Nivel::cargar(int numeroNivel)
         combustibleInicial = 80;
         gastoCombustible = 1.3;
         toleranciaAterrizaje = 95;
-        cadenciaTorreta = 1.0;
+        cadenciaTorreta = 0.85;
         velocidadBala = 360;
         danioBala = 12;
-        minasPorZona = 3;
+        minasPorZona = 6;
         danioMina = 30;
         probabilidadTorretaTecho = 80;
         hayMisiles = true;

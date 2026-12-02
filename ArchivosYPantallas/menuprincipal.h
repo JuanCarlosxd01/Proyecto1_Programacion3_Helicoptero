@@ -18,6 +18,11 @@ signals:
     void instrucciones();
     void records();
     void salir();
+    void configuracion();
+    void cuenta();
+    void modoLibre();
+    void personalizacion();
+    void continuarDirecto();
 
 protected:
     void showEvent(QShowEvent *event) override;

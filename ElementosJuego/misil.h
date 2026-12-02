@@ -18,6 +18,7 @@ public:
     int ranura;
 
 private:
+    friend class VistaJuego;
     double velocidadX;
     double velocidadY;
     double vida;

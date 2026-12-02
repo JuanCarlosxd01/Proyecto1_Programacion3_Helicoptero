@@ -13,6 +13,8 @@ public:
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
+    void setSkin(int valor) { skin = qBound(0, valor, 3); update(); }
+    void animarRotor() { giroRotor++; update(); }
     void reiniciar(double x, double y, double combustibleInicial);
     void actualizar(double gravedad, double vientoX, double vientoY, double gasto);
     void revisarSuelo(double ySuelo, double tolerancia);
@@ -33,6 +35,7 @@ public:
     double getPatas();
 
 private:
+    friend class VistaJuego;
     double velocidadX;
     double velocidadY;
     double angulo;
@@ -42,6 +45,7 @@ private:
     bool subiendo;
     int direccion;
     int giroRotor;
+    int skin = 0;
 };
 
 #endif

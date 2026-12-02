@@ -27,19 +27,22 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
     controles->addLayout(fila(new Tecla("A", this), new Tecla("D", this), espacio(),
                               new Tecla(Tecla::Izquierda, this), new Tecla(Tecla::Derecha, this)), 1, 1);
 
-    controles->addWidget(crearEtiqueta("Disparar", Fuentes::textoFuerte(16), COLOR_HUESO), 2, 0);
-    controles->addLayout(fila(new Tecla("Espacio", this)), 2, 1);
+    controles->addWidget(crearEtiqueta("Apuntar", Fuentes::textoFuerte(16), COLOR_HUESO), 2, 0);
+    controles->addWidget(crearEtiqueta("Cursor del mouse", Fuentes::texto(15), COLOR_LAVANDA), 2, 1);
 
-    controles->addWidget(crearEtiqueta("Pausa y guardar", Fuentes::textoFuerte(16), COLOR_HUESO), 3, 0);
-    controles->addLayout(fila(new Tecla("Esc", this)), 3, 1);
+    controles->addWidget(crearEtiqueta("Disparar", Fuentes::textoFuerte(16), COLOR_HUESO), 3, 0);
+    controles->addWidget(crearEtiqueta("Espacio / clic izquierdo", Fuentes::texto(15), COLOR_LAVANDA), 3, 1);
 
-    controles->addWidget(crearEtiqueta("Reiniciar", Fuentes::textoFuerte(16), COLOR_HUESO), 4, 0);
-    controles->addLayout(fila(new Tecla("R", this)), 4, 1);
+    controles->addWidget(crearEtiqueta("Pausa y guardar", Fuentes::textoFuerte(16), COLOR_HUESO), 4, 0);
+    controles->addLayout(fila(new Tecla("Esc", this), new Tecla("P", this)), 4, 1);
+
+    controles->addWidget(crearEtiqueta("Reiniciar", Fuentes::textoFuerte(16), COLOR_HUESO), 5, 0);
+    controles->addLayout(fila(new Tecla("R", this)), 5, 1);
 
     QLabel *subtitulo = crearEtiqueta("Cómo se juega", Fuentes::textoFuerte(17), COLOR_HUESO);
     QLabel *objetivo = crearEtiqueta(
-        "Mantén la tecla para subir y suéltala para bajar. Aterriza suave en las azoteas R "
-        "para subir hasta 4 civiles y llévalos a la base H, donde también reparas el "
+        "Mantén la tecla para subir y suéltala para bajar. Usa A/D o las flechas para avanzar y retroceder; apunta con el mouse y dispara con espacio o clic izquierdo. Aterriza suave en las azoteas R "
+        "para subir hasta 4 civiles: céntrate en R y espera el embarque. Llévalos a la base H, donde también reparas el "
         "helicóptero. Reposta en las estaciones F. Las minas aéreas no se pueden destruir: "
         "esquívalas. Si tocas el suelo demasiado rápido, el helicóptero se destruye.",
         Fuentes::texto(15), COLOR_LAVANDA);

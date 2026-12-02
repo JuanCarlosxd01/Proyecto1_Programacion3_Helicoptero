@@ -25,6 +25,7 @@ public:
     bool visitada;
 
 private:
+    friend class VistaJuego;
     void ordenarCiviles();
 
     int tipo;

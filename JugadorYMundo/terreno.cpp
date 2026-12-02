@@ -1,5 +1,6 @@
 #include "terreno.h"
 #include <QPainter>
+#include <QStyleOptionGraphicsItem>
 #include <cstdlib>
 #include <cmath>
 
@@ -21,6 +22,7 @@ Terreno::Terreno(Nivel *nivelActual)
     zonaAncho = 0;
     zonaCiviles = 0;
     setZValue(1);
+    setFlag(QGraphicsItem::ItemUsesExtendedStyleOption);
 
     mapa = new int*[COLUMNAS];
     for (int i = 0; i < COLUMNAS; i++) {
@@ -39,11 +41,13 @@ Terreno::~Terreno()
 void Terreno::avanzar(double camaraX)
 {
     int objetivo = (int)(camaraX / TAM_BLOQUE) - 2;
-    if (objetivo <= primeraColumna)
+    const int COLUMNAS_RETORNO = 46; // conserva cerca de 920 px de terreno anterior
+    int limiteLiberacion = objetivo - COLUMNAS_RETORNO;
+    if (limiteLiberacion <= primeraColumna)
         return;
 
     prepareGeometryChange();
-    while (primeraColumna < objetivo) {
+    while (primeraColumna < limiteLiberacion) {
         int posicion = primeraColumna % COLUMNAS;
         delete[] mapa[posicion];
         mapa[posicion] = new int[FILAS];
@@ -151,19 +155,24 @@ void Terreno::generarColumna(int indice, int *columna)
             columna[fila] = AIRE;
     }
 
+    if (hayZona) {
+        if (cantidadPendiente < COLUMNAS) {
+            pendientes[(inicioPendiente + cantidadPendiente) % COLUMNAS] =
+                {zonaTipo, zonaX, zonaY, zonaAncho, zonaCiviles};
+            cantidadPendiente++;
+        }
+        hayZona = false;
+    }
     columnaActual++;
 }
 
 bool Terreno::tomarZona(int &tipo, double &x, double &y, double &ancho, int &civiles)
 {
-    if (!hayZona)
-        return false;
-    tipo = zonaTipo;
-    x = zonaX;
-    y = zonaY;
-    ancho = zonaAncho;
-    civiles = zonaCiviles;
-    hayZona = false;
+    if (cantidadPendiente == 0) return false;
+    const ZonaPendiente &z = pendientes[inicioPendiente];
+    tipo = z.tipo; x = z.x; y = z.y; ancho = z.ancho; civiles = z.civiles;
+    inicioPendiente = (inicioPendiente + 1) % COLUMNAS;
+    cantidadPendiente--;
     return true;
 }
 
@@ -210,12 +219,14 @@ QRectF Terreno::boundingRect() const
     return QRectF(primeraColumna * TAM_BLOQUE, 0, COLUMNAS * TAM_BLOQUE, FILAS * TAM_BLOQUE);
 }
 
-void Terreno::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
+void Terreno::paint(QPainter *painter, const QStyleOptionGraphicsItem *opcion, QWidget *)
 {
     QColor ventanaLuz(255, 200, 97);
     QColor ventanaOscura = nivel->colorEdificio.darker(150);
 
-    for (int c = primeraColumna; c < primeraColumna + COLUMNAS; c++) {
+    int inicio=primeraColumna, fin=primeraColumna+COLUMNAS;
+    if(opcion){inicio=qMax(inicio,int(floor(opcion->exposedRect.left()/TAM_BLOQUE)));fin=qMin(fin,int(ceil(opcion->exposedRect.right()/TAM_BLOQUE))+1);}
+    for (int c = inicio; c < fin; c++) {
         int *columna = mapa[c % COLUMNAS];
         int x = c * TAM_BLOQUE;
 
@@ -224,19 +235,25 @@ void Terreno::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget
             int tipo = columna[fila];
 
             if (tipo == SUELO) {
-                painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorSuelo.lighter(140));
+                painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorSuelo.lighter(150));
+                painter->fillRect(x,y,TAM_BLOQUE,2,QColor("#78a49d"));
+                painter->fillRect(x+4,y+9,12,2,nivel->colorSuelo.darker(130));
             } else if (tipo == ROCA) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorSuelo);
+                painter->fillRect(x+(c*3+fila*7)%12,y+6,6,2,nivel->colorSuelo.lighter(130));
             } else if (tipo == EDIFICIO) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorEdificio);
                 if ((c + fila) % 3 != 0) {
                     QColor color = ventanaOscura;
                     if ((c * 7 + fila * 3) % 5 == 0)
                         color = ventanaLuz;
-                    painter->fillRect(x + 6, y + 5, 8, 10, color);
+                    painter->fillRect(x+4,y+3,12,14,nivel->colorEdificio.darker(190));
+                    painter->fillRect(x+6,y+5,8,10,color);
+                    painter->fillRect(x+9,y+5,1,10,nivel->colorEdificio.darker(155));
                 }
             } else if (tipo == AZOTEA) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorEdificio.lighter(130));
+                painter->fillRect(x,y,TAM_BLOQUE,3,nivel->colorEdificio.lighter(205));
             }
         }
     }
