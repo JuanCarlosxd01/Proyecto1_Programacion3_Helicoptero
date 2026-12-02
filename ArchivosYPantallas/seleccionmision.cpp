@@ -84,7 +84,6 @@ SeleccionMision::SeleccionMision(QWidget *parent) : FondoNocturno(parent)
     layout->addWidget(botonContinuar, 0, Qt::AlignLeft);
     layout->addSpacing(8);
     layout->addWidget(descripcion);
-    // La tarjeta visual está a la derecha de la selección y se actualiza al enfocar nivel.
     vistaPrevia = new QLabel(this);
     vistaPrevia->setAlignment(Qt::AlignCenter);
     vistaPrevia->setFixedSize(410,265);

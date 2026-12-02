@@ -66,7 +66,6 @@ void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWi
     painter->drawLine(0, -10, 0, -14);
 
     if (estado != DESTRUIDO) {
-        // Rotor principal con desenfoque visual y giro continuo.
         painter->save();
         painter->translate(0, -14);
         painter->rotate(giroRotor * 18.0);
@@ -77,7 +76,6 @@ void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWi
         painter->drawLine(-28, 3, 28, 3);
         painter->restore();
 
-        // Rotor de cola animado.
         painter->save();
         painter->translate(-42, -8);
         painter->rotate(giroRotor * 45.0);

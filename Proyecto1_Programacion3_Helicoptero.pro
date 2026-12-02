@@ -1,7 +1,7 @@
 TEMPLATE = app
 CONFIG += c++17
 CONFIG -= app_bundle
-QT += core gui widgets
+QT += core gui widgets multimedia
 
 TARGET = HelicopterRescue
 
@@ -13,6 +13,11 @@ INCLUDEPATH += \
         JugadorYMundo
 
 SOURCES += \
+        ArchivosYPantallas/audiomanager.cpp \
+        ArchivosYPantallas/cuentausuario.cpp \
+        ArchivosYPantallas/dialogoconfiguracion.cpp \
+        ArchivosYPantallas/dialogocuenta.cpp \
+        ElementosJuego/naveenemiga.cpp \
         ArchivosYPantallas/fondonocturno.cpp \
         ArchivosYPantallas/fuentes.cpp \
         ArchivosYPantallas/gestorarchivos.cpp \
@@ -44,6 +49,13 @@ SOURCES += \
         main.cpp
 
 HEADERS += \
+    ArchivosYPantallas/audiomanager.h \
+    ArchivosYPantallas/cuentausuario.h \
+    ArchivosYPantallas/dialogoconfiguracion.h \
+    ArchivosYPantallas/dialogocuenta.h \
+    ArchivosYPantallas/estilovisual.h \
+    ArchivosYPantallas/partidaguardada.h \
+    ElementosJuego/naveenemiga.h \
     ArchivosYPantallas/fondonocturno.h \
     ArchivosYPantallas/fuentes.h \
     ArchivosYPantallas/gestorarchivos.h \

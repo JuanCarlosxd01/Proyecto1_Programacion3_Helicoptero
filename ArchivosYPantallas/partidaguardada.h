@@ -5,7 +5,6 @@
 #include <QDataStream>
 #include <QBuffer>
 
-// Archivo de preferencias local por usuario; el estado se codifica como bloque binario.
 namespace PartidaGuardada {
 inline QString clave(const QString &piloto) {
     return "partida/v2/" + QString::fromLatin1(QCryptographicHash::hash(piloto.toUtf8(), QCryptographicHash::Sha256).toHex());

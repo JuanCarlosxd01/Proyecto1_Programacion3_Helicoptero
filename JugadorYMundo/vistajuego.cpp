@@ -208,7 +208,7 @@ void VistaJuego::iniciarLibre(QString nombrePiloto)
 {
     iniciar(3, nombrePiloto);
     modoLibre = true;
-    tiempoRestante = 36000; // 10 horas como límite técnico; el modo termina por daño o salida.
+    tiempoRestante = 36000;
     nivel.metaCiviles = 999999;
     nivel.intervaloOleada = 10;
     mostrarAviso("MODO LIBRE: sobrevive. La dificultad aumenta cada 30 segundos.");
@@ -779,7 +779,7 @@ void VistaJuego::bucle()
         if (fraccion >= 1) {
             cuentaRegresiva = false; heli->setOpacity(1); heli->setScale(1);
             hilo->start(); AudioManager::instancia()->iniciarRotor();
-            mostrarAviso("¡De nuevo en el aire!"); 
+            mostrarAviso("¡De nuevo en el aire!");
         }
         return;
     }
@@ -839,7 +839,7 @@ void VistaJuego::bucle()
     double camaraObjetivo = heli->x() - 330;
     if (camaraObjetivo < 0) camaraObjetivo = 0;
     if (camaraObjetivo > maxCamaraX) maxCamaraX = camaraObjetivo;
-    double limiteRetorno = maxCamaraX - 920.0; // conserva el tramo anterior aún residente en la matriz circular
+    double limiteRetorno = maxCamaraX - 920.0;
     if (limiteRetorno < 0) limiteRetorno = 0;
     if (camaraObjetivo < limiteRetorno) camaraObjetivo = limiteRetorno;
     camaraX = camaraObjetivo;
@@ -1119,7 +1119,6 @@ bool VistaJuego::guardarPartida()
     s << bitacora.tamano();
     for(NodoEvento *n=bitacora.tope();n;n=n->debajo)s << n->texto << n->segundo;
     if(s.status()!=QDataStream::Ok) return false;
-    // El hash detecta archivos incompletos o dañados antes de crear objetos.
     QByteArray datos = QCryptographicHash::hash(contenido,QCryptographicHash::Sha256) + contenido;
     if (!PartidaGuardada::escribir(piloto,datos)) return false;
     guardadoActual = true;
@@ -1199,13 +1198,13 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
     int cantMisiles=0,cantProyectiles=0;s >> cantMisiles >> cantProyectiles;
     if(cantMisiles<0 || cantMisiles>10000 || cantProyectiles<0 || cantProyectiles>10000)return fallo();
     for(int i=0;i<cantMisiles;i++)colaMisiles.encolar(new Misil());
-    // Invertir dos veces para conservar el orden de la lista de proyectiles.
     Proyectil **orden = new Proyectil*[cantProyectiles];
     for(int i=0;i<cantProyectiles;i++){
         double vx=0,vy=0,vida=0;bool jugador=false;s >> pos >> vx >> vy >> vida >> jugador;
         Proyectil *p=new Proyectil(vx,vy,jugador);p->setPos(pos);p->vida=vida;escena->addItem(p);orden[i]=p;
     }
-    for(int i=cantProyectiles-1;i>=0;i--)proyectiles.insertar(orden[i]);delete[] orden;
+    for(int i=cantProyectiles-1;i>=0;i--)proyectiles.insertar(orden[i]);
+    delete[] orden;
     s >> cantidad;if(cantidad<0 || cantidad>100000)return fallo();
     PilaEventos inversa;
     for(int i=0;i<cantidad;i++){QString texto;int segundo=0;s >> texto >> segundo;inversa.apilar(texto,segundo);}

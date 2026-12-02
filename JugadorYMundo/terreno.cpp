@@ -41,7 +41,7 @@ Terreno::~Terreno()
 void Terreno::avanzar(double camaraX)
 {
     int objetivo = (int)(camaraX / TAM_BLOQUE) - 2;
-    const int COLUMNAS_RETORNO = 46; // conserva cerca de 920 px de terreno anterior
+    const int COLUMNAS_RETORNO = 46;
     int limiteLiberacion = objetivo - COLUMNAS_RETORNO;
     if (limiteLiberacion <= primeraColumna)
         return;

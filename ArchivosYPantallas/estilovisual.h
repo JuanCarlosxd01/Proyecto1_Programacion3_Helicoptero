@@ -26,7 +26,6 @@ inline QString estiloDialogo() {
            "QSlider::handle:horizontal{background:#e2fffa;width:17px;margin:-6px 0;border-radius:8px;}";
 }
 inline void paisaje(QPainter &p, const QRectF &r, int tema, double camara=0) {
-    // Pintura procedural: sin archivos externos ni contenedores de entidades.
     static const char *superior[]={"#0d2038","#223d52","#101929","#4e3043"};
     static const char *inferior[]={"#386278","#8cb8af","#45526d","#e59462"};
     static const char *montana[]={"#1d364b","#365b57","#232e45","#63465a"};

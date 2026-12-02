@@ -5,4 +5,15 @@
         <file>recursos/fuentes/clashdisplay-medium.otf</file>
         <file>recursos/fuentes/clashdisplay-semibold.otf</file>
     </qresource>
-</RCC>
+    <qresource prefix="/audio">
+        <file alias="musica_menu.mp3">recursos/audio/musica_menu.mp3</file>
+        <file alias="musica_juego.mp3">recursos/audio/musica_juego.mp3</file>
+        <file alias="musica_juego_2.mp3">recursos/audio/musica_juego_2.mp3</file>
+        <file alias="musica_juego_3.mp3">recursos/audio/musica_juego_3.mp3</file>
+        <file alias="helices_del_heli.mp3">recursos/audio/helices_del_heli.mp3</file>
+        <file alias="helicoptero_llega_al_piso.mp3">recursos/audio/helicoptero_llega_al_piso.mp3</file>
+        <file alias="mayday_mayday.mp3">recursos/audio/mayday_mayday.mp3</file>
+        <file alias="victoria.mp3">recursos/audio/victoria.mp3</file>
+        <file alias="you_lose_sound.mp3">recursos/audio/you_lose_sound.mp3</file>
+    </qresource>
+</RCC>

@@ -24,6 +24,6 @@ bool NaveEnemiga::listaParaDisparar(double objetivoX, double objetivoY)
 {
     recarga -= 0.016;
     double dx=objetivoX-x(), dy=objetivoY-y();
-    if (recarga<=0 && dx<0 && dx>-520) { recarga=2.0+(rand()%100)/100.0; return true; }
+    if (recarga<=0 && dx<0 && dx>-520 && dy>-400 && dy<400) { recarga=2.0+(rand()%100)/100.0; return true; }
     return false;
 }

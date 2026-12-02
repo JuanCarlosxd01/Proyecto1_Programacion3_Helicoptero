@@ -214,7 +214,6 @@ void VentanaPrincipal::closeEvent(QCloseEvent *event)
 {
     if(pantallas->currentWidget()==juego && juego->getVista()->enCurso()){
         VistaJuego *v=juego->getVista();
-        // Una cuenta regresiva en curso debe terminar antes de guardar.
         if(v->enCuentaRegresiva()){event->ignore();return;}
         v->pausar();
         QMessageBox box(QMessageBox::Question,"Cerrar juego","¿Guardar la misión antes de cerrar?",QMessageBox::Save|QMessageBox::Discard|QMessageBox::Cancel,this);
