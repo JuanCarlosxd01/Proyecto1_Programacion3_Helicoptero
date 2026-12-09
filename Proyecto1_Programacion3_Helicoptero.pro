@@ -4,6 +4,10 @@ CONFIG -= app_bundle
 QT += core gui widgets multimedia
 
 TARGET = HelicopterRescue
+VERSION = 1.0.0
+RC_ICONS = recursos/icono.ico
+QMAKE_TARGET_PRODUCT = "Helicopter Rescue"
+QMAKE_TARGET_DESCRIPTION = "Helicopter Rescue"
 
 INCLUDEPATH += \
         ArchivosYPantallas \

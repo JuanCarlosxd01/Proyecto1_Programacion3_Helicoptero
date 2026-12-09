@@ -5,3 +5,5 @@ build/
 *.o
 *.exe
 Makefile*
+instalador/deploy/
+instalador/salida/
