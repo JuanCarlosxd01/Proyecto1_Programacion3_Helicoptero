@@ -7,7 +7,8 @@ class DialogoCuenta : public QDialog
 {
     Q_OBJECT
 public:
-    explicit DialogoCuenta(QWidget *parent = nullptr);
+    explicit DialogoCuenta(QWidget *parent = nullptr, bool permitirInvitado = true,
+                           QString sesionActiva = "");
     QString usuario() const;
     bool esInvitado() const;
 private slots:

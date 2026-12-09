@@ -4,6 +4,7 @@
 #include "fondonocturno.h"
 
 class QLabel;
+class QLayout;
 class OpcionMenu;
 
 class PantallaRecords : public FondoNocturno
@@ -17,17 +18,21 @@ public:
 signals:
     void volver();
 
+private slots:
+    void borrarDatos();
+
 protected:
     void showEvent(QShowEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    QLabel *columnaPuesto;
-    QLabel *columnaNombre;
-    QLabel *columnaNivel;
-    QLabel *columnaPuntos;
-    QLabel *columnaTiempo;
+    QLayout *crearTabla(QLabel *columnas[5]);
+    void llenarTabla(QLabel *columnas[5], bool libre);
+
+    QLabel *campana[5];
+    QLabel *libre[5];
     OpcionMenu *botonVolver;
+    OpcionMenu *botonBorrar;
 };
 
 #endif

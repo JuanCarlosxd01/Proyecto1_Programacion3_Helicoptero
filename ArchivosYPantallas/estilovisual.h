@@ -6,6 +6,7 @@
 #include <QRadialGradient>
 #include <QSettings>
 #include <QPixmap>
+#include <QTime>
 #include <cmath>
 
 namespace EstiloVisual {
@@ -25,7 +26,7 @@ inline QColor colorSkin(int i)
 }
 inline QString estiloDialogo()
 {
-    return "QDialog{background:#0c1824;color:#e5eff8;} QLabel{color:#c7d9e7;}"
+    return "QDialog{background:#0c1824;color:#e5eff8;} QLabel{color:#c7d9e7;} QCheckBox{color:#c7d9e7;}"
            "QPushButton{background:#193346;color:#eef8ff;border:1px solid "
            "#385a6c;border-radius:8px;padding:11px 18px;font-weight:bold;}"
            "QPushButton:hover,QPushButton:focus{background:#245369;border-color:#65dece;}"
@@ -46,8 +47,8 @@ inline double modulo(double valor, double divisor)
 }
 inline void pintarCielo(QPainter &p, int tema)
 {
-    static const char *superior[] = {"#0d2038", "#223d52", "#101929", "#4e3043"};
-    static const char *inferior[] = {"#386278", "#8cb8af", "#45526d", "#e59462"};
+    static const char *superior[] = {"#0d2038", "#223d52", "#101929", "#4e3043", "#1a0606"};
+    static const char *inferior[] = {"#386278", "#8cb8af", "#45526d", "#e59462", "#b5401a"};
     p.setRenderHint(QPainter::Antialiasing);
     QLinearGradient cielo(0, 0, 0, 560);
     cielo.setColorAt(0, QColor(superior[tema]));
@@ -61,9 +62,19 @@ inline void pintarCielo(QPainter &p, int tema)
                           i % 7 == 0 ? 1.4 : 0.7);
         }
     }
+    if (tema == 4) {
+        p.setPen(Qt::NoPen);
+        for (int i = 0; i < 9; i++) {
+            p.setBrush(QColor(20, 8, 8, 120));
+            p.drawEllipse(QPointF((i * 211 + 60) % 900, 60 + (i * 53) % 180), 150 - (i % 3) * 30,
+                          34 + (i % 4) * 8);
+        }
+    }
     QPointF sol(715, 130);
     QRadialGradient halo(sol, 145);
     QColor luz = tema == 3 ? QColor("#ffd29b") : QColor("#d8f5ff");
+    if (tema == 4)
+        luz = QColor("#ff5a2a");
     QColor a = luz;
     a.setAlpha(85);
     QColor b = luz;
@@ -78,25 +89,23 @@ inline void pintarCielo(QPainter &p, int tema)
 }
 inline void paisaje(QPainter &p, const QRectF &r, int tema, double camara = 0)
 {
-    static const char *montana[] = {"#1d364b", "#365b57", "#232e45", "#63465a"};
-    static QPixmap cieloGuardado;
-    static int temaGuardado = -1;
-    tema = qBound(1, tema, 4) - 1;
+    static const char *montana[] = {"#1d364b", "#365b57", "#232e45", "#63465a", "#3a1410"};
+    static QPixmap cielos[5];
+    tema = qBound(1, tema, 5) - 1;
     p.save();
     p.translate(r.left(), r.top());
     p.scale(r.width() / 900., r.height() / 560.);
 
     double escala = p.deviceTransform().m11();
     QSize tamano(qMax(1, int(900 * escala)), qMax(1, int(560 * escala)));
-    if (temaGuardado != tema || cieloGuardado.size() != tamano) {
-        cieloGuardado = QPixmap(tamano);
-        QPainter pc(&cieloGuardado);
+    if (cielos[tema].size() != tamano) {
+        cielos[tema] = QPixmap(tamano);
+        QPainter pc(&cielos[tema]);
         pc.scale(tamano.width() / 900.0, tamano.height() / 560.0);
         pintarCielo(pc, tema);
         pc.end();
-        temaGuardado = tema;
     }
-    p.drawPixmap(QRectF(0, 0, 900, 560), cieloGuardado, QRectF(cieloGuardado.rect()));
+    p.drawPixmap(QRectF(0, 0, 900, 560), cielos[tema], QRectF(cielos[tema].rect()));
 
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(Qt::NoPen);
@@ -117,7 +126,39 @@ inline void paisaje(QPainter &p, const QRectF &r, int tema, double camara = 0)
         c = c.darker(100 + capa * 30);
         p.fillPath(q, c);
     }
-    if (tema == 0 || tema == 3) {
+    if (tema == 4) {
+        double desplazamiento = camara * .32;
+        int primero = (int)std::floor(desplazamiento / 60.0);
+        double corrimiento = modulo(desplazamiento, 60.0);
+        double tiempo = QTime::currentTime().msecsSinceStartOfDay() / 1000.0;
+        for (int i = -1; i < 17; i++) {
+            int lugar = primero + i;
+            double x = i * 60 - corrimiento;
+            int h = 30 + (int)modulo(lugar * 79.0 + 1659.0, 110.0);
+            QPainterPath ruina;
+            ruina.moveTo(x, 560);
+            ruina.lineTo(x, 478 - h);
+            ruina.lineTo(x + 14, 478 - h + 10);
+            ruina.lineTo(x + 26, 478 - h - 6);
+            ruina.lineTo(x + 48, 478 - h + 18);
+            ruina.lineTo(x + 48, 560);
+            ruina.closeSubpath();
+            p.fillPath(ruina, QColor(18, 8, 8, 225));
+            if ((int)modulo(lugar, 3.0) == 0) {
+                double llama = 10 + 4 * std::sin(tiempo * 9 + lugar);
+                p.setBrush(QColor(255, 110, 30, 150));
+                p.drawEllipse(QPointF(x + 24, 474 - h), llama, llama * 1.5);
+                p.setBrush(QColor(255, 210, 80, 190));
+                p.drawEllipse(QPointF(x + 24, 478 - h), llama * 0.45, llama * 0.7);
+            }
+        }
+        for (int i = 0; i < 70; i++) {
+            double x = modulo(i * 137 - camara * .5 + std::sin(tiempo + i) * 20, 920.0);
+            double y = modulo(i * 89 - tiempo * (25 + i % 20), 560.0);
+            p.setBrush(QColor(255, 120 + (i * 37) % 100, 40, 170));
+            p.drawEllipse(QPointF(x, y), 1.6, 1.6);
+        }
+    } else if (tema == 0 || tema == 3) {
         double desplazamiento = camara * .32;
         int primero = (int)std::floor(desplazamiento / 60.0);
         double corrimiento = modulo(desplazamiento, 60.0);
@@ -156,9 +197,18 @@ inline void paisaje(QPainter &p, const QRectF &r, int tema, double camara = 0)
         }
     }
     QLinearGradient niebla(0, 390, 0, 560);
-    niebla.setColorAt(0, QColor(185, 217, 231, 0));
-    niebla.setColorAt(.4, QColor(185, 217, 231, 30));
-    niebla.setColorAt(1, QColor(12, 25, 38, 120));
+    QColor colorNiebla(185, 217, 231);
+    QColor colorFondo(12, 25, 38);
+    if (tema == 4) {
+        colorNiebla = QColor(220, 90, 40);
+        colorFondo = QColor(30, 6, 4);
+    }
+    colorNiebla.setAlpha(0);
+    niebla.setColorAt(0, colorNiebla);
+    colorNiebla.setAlpha(30);
+    niebla.setColorAt(.4, colorNiebla);
+    colorFondo.setAlpha(120);
+    niebla.setColorAt(1, colorFondo);
     p.fillRect(QRectF(0, 390, 900, 170), niebla);
     p.restore();
 }

@@ -38,6 +38,8 @@ private:
     QSoundEffect *victoria;
     QSoundEffect *derrota;
     QSoundEffect *rotor;
+    QSoundEffect *disparo;
+    QSoundEffect *sangre;
     int nivelMusica;
     int nivelEfectos;
     bool muteMusica;

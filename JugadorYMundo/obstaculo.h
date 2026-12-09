@@ -12,6 +12,11 @@ public:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
     void mover();
+    void perseguir(double objetivoX, double objetivoY);
+    void activarCuenta();
+    bool cuentaTerminada();
+    bool esDron();
+    bool esMinaDeTiempo();
 
 private:
     friend class VistaJuego;
@@ -19,6 +24,10 @@ private:
     double centro;
     double amplitud;
     double tiempo;
+    bool persiguiendo = false;
+    int vida = 2;
+    bool cuentaActiva = false;
+    double cuenta = 3.0;
 };
 
 #endif

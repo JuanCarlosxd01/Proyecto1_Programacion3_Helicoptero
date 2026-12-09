@@ -16,5 +16,7 @@
         <file alias="victoria.wav">recursos/audio/victoria.wav</file>
         <file alias="derrota.wav">recursos/audio/derrota.wav</file>
         <file alias="rotor.wav">recursos/audio/rotor.wav</file>
+        <file alias="disparo.wav">recursos/audio/disparo.wav</file>
+        <file alias="sangre.wav">recursos/audio/sangre.wav</file>
     </qresource>
 </RCC>

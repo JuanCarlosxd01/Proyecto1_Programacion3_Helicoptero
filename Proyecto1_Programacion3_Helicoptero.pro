@@ -14,6 +14,11 @@ INCLUDEPATH += \
 
 SOURCES += \
         ArchivosYPantallas/audiomanager.cpp \
+        ArchivosYPantallas/escala.cpp \
+        ArchivosYPantallas/avatar.cpp \
+        ArchivosYPantallas/iconoperfil.cpp \
+        ArchivosYPantallas/dialogoavatar.cpp \
+        ArchivosYPantallas/dialogoclave.cpp \
         ArchivosYPantallas/partidaguardada.cpp \
         ArchivosYPantallas/cuentausuario.cpp \
         ArchivosYPantallas/dialogoconfiguracion.cpp \
@@ -52,6 +57,11 @@ SOURCES += \
 
 HEADERS += \
     ArchivosYPantallas/audiomanager.h \
+    ArchivosYPantallas/escala.h \
+    ArchivosYPantallas/avatar.h \
+    ArchivosYPantallas/iconoperfil.h \
+    ArchivosYPantallas/dialogoavatar.h \
+    ArchivosYPantallas/dialogoclave.h \
     ArchivosYPantallas/cuentausuario.h \
     ArchivosYPantallas/dialogoconfiguracion.h \
     ArchivosYPantallas/dialogocuenta.h \
@@ -60,6 +70,7 @@ HEADERS += \
     ElementosJuego/naveenemiga.h \
     ElementosJuego/particula.h \
     ElementosJuego/estrella.h \
+    ElementosJuego/iconos.h \
     ArchivosYPantallas/fondonocturno.h \
     ArchivosYPantallas/fuentes.h \
     ArchivosYPantallas/gestorarchivos.h \

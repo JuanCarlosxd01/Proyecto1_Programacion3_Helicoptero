@@ -2,6 +2,7 @@
 #include "opcionmenu.h"
 #include "pilaeventos.h"
 #include "fuentes.h"
+#include "vistajuego.h"
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
@@ -15,7 +16,8 @@ PantallaResultado::PantallaResultado(QWidget *parent) : FondoNocturno(parent)
     titulo = crearEtiqueta("", Fuentes::titulo(60), "#e8f4fa");
     subtitulo = crearEtiqueta("", Fuentes::texto(16), "#acc9da");
     subtitulo->setWordWrap(true);
-    subtitulo->setFixedWidth(420);
+    subtitulo->setTextFormat(Qt::RichText);
+    subtitulo->setFixedWidth(520);
     estadisticas = crearEtiqueta("", Fuentes::textoFuerte(16), "#e8f4fa");
     eventos = crearEtiqueta("", Fuentes::texto(13), "#acc9da");
     eventos->setAlignment(Qt::AlignTop | Qt::AlignLeft);
@@ -81,7 +83,11 @@ void PantallaResultado::mostrar(bool gano, QString motivo, int nivel, QString no
         titulo->setStyleSheet("color: #ff5a4e; background: transparent;");
     }
 
-    subtitulo->setText("Nivel " + QString::number(nivel) + ", " + nombreNivel + ". " + motivo + ".");
+    QString textoSubtitulo = "Nivel " + QString::number(nivel) + ", " + nombreNivel + ". " + motivo + ".";
+    if (!gano && meta > 0)
+        textoSubtitulo = textoSubtitulo + "<br><br><span style='color:#ff4a3d;'><big>[ "
+                         + VistaJuego::textoDerrota(motivo) + " ]</big></span>";
+    subtitulo->setText(textoSubtitulo);
 
     QString minutos = QString::number(segundos / 60);
     QString resto = QString::number(segundos % 60);

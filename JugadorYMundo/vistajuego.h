@@ -47,6 +47,8 @@ public:
     bool enCurso() const { return heli && !terminado && (timer->isActive() || pausado); }
     bool enCuentaRegresiva() const { return cuentaRegresiva; }
     bool tieneGuardadoActual() const { return guardadoActual; }
+    void setPermitirGuardado(bool valor) { permitirGuardado = valor; }
+    bool puedeGuardar() const { return permitirGuardado; }
 
     Nivel *getNivel();
     int getSalud();
@@ -62,6 +64,7 @@ public:
     QString getRadar();
     QString getAviso();
     QString getMotivo();
+    static QString textoDerrota(QString motivo);
     bool getGano();
     bool getModoLibre();
     PilaEventos *getBitacora();
@@ -69,6 +72,7 @@ public:
     int getColumnasLiberadas();
     int getProyectiles();
     int getBalas();
+    int getFaseLibre();
     int getBengalas();
     int getCivilesMuertos();
     int getCivilesPerdidos();
@@ -98,6 +102,10 @@ private slots:
 
 private:
     bool paso();
+    void aplicarFaseLibre();
+    void subirFaseLibre();
+    void dibujarHUD(QPainter *p);
+    void dibujarFinal(QPainter *p);
     void lanzarBengala();
     void moverBengala();
     void crearMundo();
@@ -170,6 +178,7 @@ private:
     int numeroCivil;
     int balas;
     int balasEstaVisita;
+    bool bengalaEstaVisita;
     double esperaBala;
     int bengalas;
     double tiempoBengala;
@@ -178,6 +187,11 @@ private:
     int civilesMuertos;
     int civilesPerdidos;
     double acumulado;
+    double anchoHUD;
+    double bloqueoTecho;
+    int faseLibre;
+    double transicionFondo;
+    bool apocalipsis;
     QElapsedTimer relojFisica;
     double limiteRecarga;
     bool repostando;
@@ -189,6 +203,7 @@ private:
     bool pausado;
     bool cuentaRegresiva = false;
     bool guardadoActual = false;
+    bool permitirGuardado = false;
     QElapsedTimer relojCuenta;
     int temaFondo = 1;
     bool terminado;

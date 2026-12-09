@@ -14,7 +14,7 @@ class SeleccionMision : public FondoNocturno
 public:
     SeleccionMision(QWidget *parent = nullptr);
 
-    void preparar(QString ultimoPiloto);
+    void preparar(QString ultimoPiloto, bool invitado);
     QString getPiloto();
 
 signals:
@@ -41,6 +41,7 @@ private:
     void describir(int numero);
 
     QLineEdit *campoNombre;
+    bool modoInvitado = false;
     QLabel *datosPiloto;
     QLabel *descripcion;
     QLabel *vistaPrevia;

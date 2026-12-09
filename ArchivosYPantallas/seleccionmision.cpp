@@ -105,8 +105,9 @@ QLabel *SeleccionMision::crearEtiqueta(QString texto, QFont fuente, QString colo
     return etiqueta;
 }
 
-void SeleccionMision::preparar(QString ultimoPiloto)
+void SeleccionMision::preparar(QString ultimoPiloto, bool invitado)
 {
+    modoInvitado = invitado;
     if (ultimoPiloto != "")
         campoNombre->setText(ultimoPiloto);
     actualizarPiloto();
@@ -126,7 +127,9 @@ void SeleccionMision::actualizarPiloto()
     GestorArchivos archivos;
     Jugador jugador = archivos.cargarJugador(getPiloto());
 
-    if (jugador.getPartidas() == 0)
+    if (modoInvitado)
+        datosPiloto->setText("Modo invitado: tu progreso no se guarda. Crea una cuenta para guardarlo.");
+    else if (jugador.getPartidas() == 0)
         datosPiloto->setText("Piloto nuevo. Empieza por la Zona Urbana.");
     else
         datosPiloto->setText("Nivel máximo: " + QString::number(jugador.getNivelMaximo())
@@ -138,7 +141,7 @@ void SeleccionMision::actualizarPiloto()
     bool hayPartida =
         PartidaGuardada::existe(getPiloto())
         || archivos.cargarPartida(getPiloto(), nivel, rescatados, salud, combustible, tiempo, puntos);
-    botonContinuar->setVisible(hayPartida);
+    botonContinuar->setVisible(hayPartida && !modoInvitado);
 }
 
 void SeleccionMision::describir(int numero)

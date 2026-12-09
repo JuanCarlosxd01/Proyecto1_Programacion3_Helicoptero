@@ -47,3 +47,39 @@ bool CuentaUsuario::iniciarSesion(const QString &usuario, const QString &clave, 
     }
     return true;
 }
+
+int CuentaUsuario::avatar(const QString &usuario)
+{
+    QSettings s("HelicopterRescue", "HelicopterRescue");
+    return s.value("cuentas/" + usuario.trimmed() + "/avatar", 0).toInt();
+}
+
+void CuentaUsuario::guardarAvatar(const QString &usuario, int avatar)
+{
+    QSettings s("HelicopterRescue", "HelicopterRescue");
+    s.setValue("cuentas/" + usuario.trimmed() + "/avatar", avatar);
+}
+
+void CuentaUsuario::borrar(const QString &usuario)
+{
+    QSettings s("HelicopterRescue", "HelicopterRescue");
+    s.remove("cuentas/" + usuario.trimmed());
+}
+
+bool CuentaUsuario::cambiarClave(const QString &usuario, const QString &vieja, const QString &nueva,
+                                 QString &error)
+{
+    if (!iniciarSesion(usuario, vieja, error)) {
+        error = "La contraseña actual no es correcta.";
+        return false;
+    }
+    if (nueva.length() < 6) {
+        error = "La contraseña nueva debe tener al menos 6 caracteres.";
+        return false;
+    }
+    QSettings s("HelicopterRescue", "HelicopterRescue");
+    QString sal = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    s.setValue("cuentas/" + usuario.trimmed() + "/sal", sal);
+    s.setValue("cuentas/" + usuario.trimmed() + "/hash", hashClave(nueva, sal));
+    return true;
+}

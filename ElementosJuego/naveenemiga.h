@@ -15,5 +15,6 @@ private:
     double origenY;
     double fase;
     double recarga;
+    int vida = 3;
 };
 #endif

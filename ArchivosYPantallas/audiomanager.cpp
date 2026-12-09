@@ -15,6 +15,8 @@ AudioManager::AudioManager(QObject *parent) : QObject(parent)
     victoria = crearEfecto("victoria.wav");
     derrota = crearEfecto("derrota.wav");
     rotor = crearEfecto("rotor.wav");
+    disparo = crearEfecto("disparo.wav");
+    sangre = crearEfecto("sangre.wav");
     rotor->setLoopCount(QSoundEffect::Infinite);
 
     nivelMusica = 65;
@@ -48,6 +50,8 @@ void AudioManager::aplicarVolumen()
     victoria->setVolume(volumen);
     derrota->setVolume(volumen);
     rotor->setVolume(volumen * 0.45);
+    disparo->setVolume(volumen * 0.55);
+    sangre->setVolume(volumen);
 }
 
 void AudioManager::cargarPreferencias()
@@ -101,6 +105,10 @@ void AudioManager::reproducirEfecto(const QString &nombre)
         efecto = victoria;
     else if (nombre == "derrota")
         efecto = derrota;
+    else if (nombre == "disparo")
+        efecto = disparo;
+    else if (nombre == "sangre")
+        efecto = sangre;
 
     if (efecto != nullptr) {
         efecto->stop();

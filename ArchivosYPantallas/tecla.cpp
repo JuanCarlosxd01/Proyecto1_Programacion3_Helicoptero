@@ -7,7 +7,8 @@
 
 Tecla::Tecla(const QString &texto, QWidget *parent) : QWidget(parent), texto(texto), flecha(Ninguna)
 {
-    QFontMetrics fm(Fuentes::textoFuerte(14));
+    setFont(Fuentes::textoFuerte(14));
+    QFontMetrics fm(font());
     setFixedSize(qMax(34, fm.horizontalAdvance(texto) + 22), 34);
 }
 
@@ -36,13 +37,13 @@ void Tecla::paintEvent(QPaintEvent *)
     p.setBrush(COLOR_HUESO);
 
     if (flecha == Ninguna) {
-        p.setFont(Fuentes::textoFuerte(14));
+        p.setFont(font());
         p.drawText(cara, Qt::AlignCenter, texto);
         return;
     }
 
     const QPointF c = cara.center();
-    const qreal k = 5.5;
+    const qreal k = 5.5 * height() / 34.0;
     QPainterPath tri;
     switch (flecha) {
         case Arriba:

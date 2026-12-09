@@ -50,6 +50,15 @@ void HiloFisica::configurar(double vientoBaseX, double vientoBaseY, double fuerz
     mutex.unlock();
 }
 
+void HiloFisica::ajustarViento(double vientoBaseX, double vientoBaseY, double fuerzaTurbulencia)
+{
+    mutex.lock();
+    baseX = vientoBaseX;
+    baseY = vientoBaseY;
+    turbulencia = fuerzaTurbulencia;
+    mutex.unlock();
+}
+
 void HiloFisica::detener()
 {
     if (isRunning()) {

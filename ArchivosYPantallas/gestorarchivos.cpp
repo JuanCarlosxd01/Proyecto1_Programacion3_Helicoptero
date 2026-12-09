@@ -1,4 +1,7 @@
 #include "gestorarchivos.h"
+#include <QDir>
+#include <QStringList>
+#include <cstdio>
 #include <fstream>
 
 using namespace std;
@@ -69,16 +72,16 @@ void GestorArchivos::guardarJugador(Jugador jugador)
     salida.close();
 }
 
-void GestorArchivos::agregarRecord(QString nombre, int nivel, int puntos, int segundos)
+void GestorArchivos::agregarRecord(QString nombre, int nivel, int puntos, int segundos, bool libre)
 {
-    ofstream archivo("records.txt", ios::app);
+    ofstream archivo(libre ? "records_libre.txt" : "records.txt", ios::app);
     archivo << convertir(nombre) << " " << nivel << " " << puntos << " " << segundos << endl;
     archivo.close();
 }
 
-int GestorArchivos::leerRecords(Registro registros[], int maximo)
+int GestorArchivos::leerRecords(Registro registros[], int maximo, bool libre)
 {
-    ifstream archivo("records.txt");
+    ifstream archivo(libre ? "records_libre.txt" : "records.txt");
     string nombre;
     int nivel;
     int puntos;
@@ -142,6 +145,23 @@ bool GestorArchivos::cargarPartida(QString nombre, int &nivel, int &rescatados, 
     }
     archivo.close();
     return false;
+}
+
+void GestorArchivos::borrarTodo()
+{
+    remove("jugadores.txt");
+    remove("records.txt");
+    remove("records_libre.txt");
+    remove("partidas.txt");
+    borrarPartidasGuardadas();
+}
+
+void GestorArchivos::borrarPartidasGuardadas()
+{
+    QDir carpeta(".");
+    QStringList guardados = carpeta.entryList(QStringList("partida_*.dat"), QDir::Files);
+    for (int i = 0; i < guardados.size(); i++)
+        carpeta.remove(guardados[i]);
 }
 
 void GestorArchivos::borrarPartida(QString nombre)

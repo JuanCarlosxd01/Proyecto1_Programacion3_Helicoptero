@@ -4,7 +4,8 @@
 #include <QWidget>
 
 class QLabel;
-class QProgressBar;
+class QPushButton;
+class QResizeEvent;
 class VistaJuego;
 
 class VentanaJuego : public QWidget
@@ -25,6 +26,9 @@ signals:
     void volverAlMenu();
     void partidaTerminada();
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private slots:
     void actualizarHUD();
     void mostrarPausa();
@@ -36,16 +40,9 @@ private:
     bool dialogoPausaAbierto = false;
     QLabel *etiquetaNivel;
     QLabel *etiquetaNombre;
-    QProgressBar *barraSalud;
-    QProgressBar *barraCombustible;
-    QLabel *etiquetaTiempo;
-    QLabel *etiquetaRescate;
-    QLabel *etiquetaPuntos;
-    QLabel *etiquetaRadar;
-    QLabel *etiquetaAviso;
     QLabel *etiquetaEvento;
     QLabel *etiquetaMemoria;
-    bool tiempoEnRojo;
+    QPushButton *botonPausa;
 };
 
 #endif

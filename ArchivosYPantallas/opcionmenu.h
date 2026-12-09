@@ -12,6 +12,7 @@ public:
 
     explicit OpcionMenu(const QString &texto, QWidget *parent = nullptr);
     QSize sizeHint() const override;
+    double escala() const;
 
 signals:
     void enfocada();

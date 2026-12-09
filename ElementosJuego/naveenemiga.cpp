@@ -1,5 +1,6 @@
 #include "naveenemiga.h"
 #include "estrella.h"
+#include "iconos.h"
 #include <QPainter>
 #include <QPolygonF>
 #include <cmath>
@@ -12,7 +13,7 @@ NaveEnemiga::NaveEnemiga(double px, double py)
 }
 QRectF NaveEnemiga::boundingRect() const
 {
-    return QRectF(-38, -22, 78, 38);
+    return QRectF(-38, -30, 78, 46);
 }
 
 void NaveEnemiga::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
@@ -74,6 +75,8 @@ void NaveEnemiga::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *
     p->drawLine(QPointF(-5, 0), QPointF(5, 0));
     p->drawLine(QPointF(0, -5), QPointF(0, 5));
     p->restore();
+
+    barraVida(p, 0, -27, 40, vida, 3);
 }
 
 void NaveEnemiga::mover()

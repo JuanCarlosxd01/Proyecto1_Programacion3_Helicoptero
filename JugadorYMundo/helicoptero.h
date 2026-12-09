@@ -31,6 +31,7 @@ public:
     void repostar(double cantidad, double limite);
     void frenarX();
     void frenarY();
+    void rebotarTecho();
     void reparar(int cantidad);
 
     void setSubiendo(bool valor);

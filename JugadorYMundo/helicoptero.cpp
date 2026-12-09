@@ -248,6 +248,11 @@ void Helicoptero::frenarY()
     velocidadY = 0;
 }
 
+void Helicoptero::rebotarTecho()
+{
+    velocidadY = 220;
+}
+
 void Helicoptero::reparar(int cantidad)
 {
     if (estado == DESTRUIDO)

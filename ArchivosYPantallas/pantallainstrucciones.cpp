@@ -13,12 +13,14 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
 {
     setSombraIzquierda(0.78);
 
-    QLabel *titulo = crearEtiqueta("INSTRUCCIONES", Fuentes::titulo(56), COLOR_HUESO);
+    QLabel *titulo = crearEtiqueta("INSTRUCCIONES", Fuentes::titulo(48), COLOR_HUESO);
 
     QGridLayout *controles = new QGridLayout();
     controles->setHorizontalSpacing(24);
-    controles->setVerticalSpacing(8);
+    controles->setVerticalSpacing(6);
     controles->setColumnMinimumWidth(0, 150);
+    for (int i = 0; i < 6; i++)
+        controles->setRowMinimumHeight(i, 36);
 
     controles->addWidget(crearEtiqueta("Elevar", Fuentes::textoFuerte(16), COLOR_HUESO), 0, 0);
     controles->addLayout(fila(new Tecla("W", this), espacio(), new Tecla(Tecla::Arriba, this)), 0, 1);
@@ -45,13 +47,14 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
         "Mantén la tecla para subir y suéltala para bajar. Apunta con el mouse y dispara con espacio o clic. "
         "Aterriza suave en las azoteas R para subir hasta 4 civiles y llévalos a la base H, donde también "
         "reparas. "
-        "En las estaciones F recargas combustible (cada vez 20% menos) y hasta 15 balas. Las minas no se "
+        "En las estaciones F recargas combustible (cada vez 20% menos), hasta 15 balas y 1 bengala. Las "
+        "minas no se "
         "destruyen. "
         "Si matas a 3 civiles pierdes. En el nivel 3 usa B para soltar bengalas contra los misiles. "
         "Un aterrizaje brusco destruye el helicóptero.",
         Fuentes::texto(15), COLOR_LAVANDA);
     objetivo->setWordWrap(true);
-    objetivo->setFixedWidth(470);
+    objetivo->setFixedWidth(560);
 
     botonVolver = new OpcionMenu("VOLVER", this);
     connect(botonVolver, SIGNAL(clicked()), this, SIGNAL(volver()));
@@ -60,18 +63,18 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
     contenido->setContentsMargins(OpcionMenu::SANGRIA, 0, 0, 0);
     contenido->setSpacing(0);
     contenido->addWidget(titulo);
-    contenido->addSpacing(18);
+    contenido->addSpacing(12);
     contenido->addLayout(controles);
-    contenido->addSpacing(22);
+    contenido->addSpacing(16);
     contenido->addWidget(subtitulo);
     contenido->addSpacing(8);
     contenido->addWidget(objetivo);
+    contenido->addStretch();
 
     QVBoxLayout *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 40, 40, 24);
+    layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 28, 40, 20);
     layout->setSpacing(0);
-    layout->addLayout(contenido);
-    layout->addStretch();
+    layout->addLayout(contenido, 1);
     layout->addWidget(botonVolver, 0, Qt::AlignLeft);
 }
 

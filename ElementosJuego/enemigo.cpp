@@ -1,5 +1,6 @@
 #include "enemigo.h"
 #include "estrella.h"
+#include "iconos.h"
 #include <QPainter>
 #include <cmath>
 #include <cstdlib>
@@ -8,7 +9,7 @@ Enemigo::Enemigo(double cadenciaDisparo)
 {
     cadencia = cadenciaDisparo;
     recarga = cadencia * (rand() % 100) / 100.0;
-    vida = 3;
+    vida = 4;
     canonX = -17;
     canonY = -17;
     setZValue(3);
@@ -16,7 +17,7 @@ Enemigo::Enemigo(double cadenciaDisparo)
 
 QRectF Enemigo::boundingRect() const
 {
-    return QRectF(-30, -52, 60, 52);
+    return QRectF(-30, -60, 60, 60);
 }
 
 void Enemigo::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
@@ -24,11 +25,11 @@ void Enemigo::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget
     QColor oliva(78, 86, 40);
     QColor olivaOscuro(50, 56, 28);
     QColor metal(38, 40, 36);
-    if (vida == 2) {
+    if (vida <= 3) {
         oliva = QColor(70, 70, 38);
         olivaOscuro = QColor(46, 46, 28);
     }
-    if (vida == 1) {
+    if (vida <= 2) {
         oliva = QColor(66, 52, 36);
         olivaOscuro = QColor(44, 34, 26);
     }
@@ -62,7 +63,9 @@ void Enemigo::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget
 
     dibujarEstrella(painter, 0, -15, 4.5);
 
-    if (vida == 1 && (rand() % 4) != 0) {
+    barraVida(painter, 0, -56, 36, vida, 4);
+
+    if (vida <= 2 && (rand() % 4) != 0) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(QColor(255, 120, 30, 200));
         painter->drawEllipse(QRectF(-8, -42, 8, 10));

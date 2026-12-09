@@ -10,6 +10,7 @@ class SeleccionMision;
 class PantallaResultado;
 class PantallaRecords;
 class VentanaJuego;
+class IconoPerfil;
 
 class VentanaPrincipal : public QWidget
 {
@@ -20,6 +21,7 @@ public:
 
 protected:
     void closeEvent(QCloseEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private slots:
     void mostrarMenu();
@@ -37,6 +39,11 @@ private slots:
     void finalizarPartida();
     void siguienteNivel();
     void reintentarNivel();
+    void cerrarSesion();
+    void borrarCuenta();
+    void cambiarClave();
+    void clicPerfil();
+    void cambioDePantalla(int indice);
 
 private:
     QStackedWidget *pantallas;
@@ -47,9 +54,15 @@ private:
     PantallaRecords *records;
     VentanaJuego *juego;
 
+    void actualizarPerfil();
+    void lanzarModoLibre();
+    void colocarPerfil();
+
+    IconoPerfil *perfil;
     QString pilotoActual;
     int nivelActual;
     bool invitadoActual;
+    double escalaActual;
 };
 
 #endif

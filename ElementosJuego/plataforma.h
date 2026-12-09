@@ -25,6 +25,7 @@ public:
     double getAncho();
 
     bool visitada;
+    bool conBengalas;
 
 private:
     friend class VistaJuego;

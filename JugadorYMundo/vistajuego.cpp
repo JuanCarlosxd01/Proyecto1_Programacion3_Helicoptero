@@ -9,6 +9,8 @@
 #include "misil.h"
 #include "naveenemiga.h"
 #include "particula.h"
+#include "iconos.h"
+#include "fuentes.h"
 #include "hilofisica.h"
 #include "gestorarchivos.h"
 #include "audiomanager.h"
@@ -27,6 +29,8 @@
 #include <QResizeEvent>
 #include <QKeyEvent>
 #include <QLinearGradient>
+#include <QRadialGradient>
+#include <QFontMetricsF>
 #include <cmath>
 #include <cstdlib>
 
@@ -109,6 +113,11 @@ VistaJuego::VistaJuego(QWidget *parent) : QGraphicsView(parent)
     bengala->setZValue(8);
     bengala->setVisible(false);
     acumulado = 0;
+    anchoHUD = ANCHO;
+    bloqueoTecho = 0;
+    faseLibre = 0;
+    transicionFondo = 0;
+    apocalipsis = false;
 }
 
 VistaJuego::~VistaJuego()
@@ -200,6 +209,7 @@ void VistaJuego::iniciar(int numeroNivel, QString nombrePiloto)
     numeroCivil = 0;
     balas = nivel.balasIniciales;
     balasEstaVisita = 0;
+    bengalaEstaVisita = false;
     esperaBala = 0;
     bengalas = 0;
     if (nivel.hayMisiles)
@@ -210,6 +220,10 @@ void VistaJuego::iniciar(int numeroNivel, QString nombrePiloto)
     bengala->setVisible(false);
     civilesMuertos = 0;
     civilesPerdidos = 0;
+    bloqueoTecho = 0;
+    faseLibre = 0;
+    transicionFondo = 0;
+    apocalipsis = false;
     limiteRecarga = 100;
     repostando = false;
     teclaArriba = false;
@@ -242,14 +256,70 @@ void VistaJuego::iniciar(int numeroNivel, QString nombrePiloto)
     reanudar();
 }
 
+const int CIVILES_POR_FASE = 3;
+const int FASE_APOCALIPSIS = 4;
+const int FASE_PICO = 8;
+
 void VistaJuego::iniciarLibre(QString nombrePiloto)
 {
-    iniciar(3, nombrePiloto);
+    iniciar(1, nombrePiloto);
     modoLibre = true;
     tiempoRestante = 36000;
     nivel.metaCiviles = 999999;
-    nivel.intervaloOleada = 10;
-    mostrarAviso("MODO LIBRE: sobrevive. La dificultad aumenta cada 30 segundos.");
+    nivel.balasIniciales = 90;
+    balas = 90;
+    faseLibre = 0;
+    transicionFondo = 0;
+    apocalipsis = false;
+    aplicarFaseLibre();
+    mostrarAviso("MODO LIBRE: cada 3 civiles a salvo aparecen más enemigos.");
+}
+
+void VistaJuego::aplicarFaseLibre()
+{
+    int f = faseLibre;
+    nivel.cadenciaTorreta = qMax(0.35, 1.8 - f * 0.18);
+    nivel.velocidadBala = 260 + f * 35;
+    nivel.danioBala = 8 + f;
+    nivel.minasPorZona = qMin(10, 3 + f);
+    nivel.danioMina = 20 + f * 3;
+    nivel.probabilidadTorretaTecho = qMin(100, 45 + f * 8);
+    nivel.gastoCombustible = 1.0 + f * 0.06;
+    nivel.vientoX = 0;
+    if (f >= 2)
+        nivel.vientoX = 40 + f * 12;
+    nivel.turbulencia = 0;
+    if (f >= FASE_APOCALIPSIS)
+        nivel.turbulencia = 80 + (f - FASE_APOCALIPSIS) * 50;
+    nivel.hayMisiles = f >= 3;
+    nivel.misilesPorOleada = qMin(6, 1 + (f - 3));
+    nivel.intervaloOleada = qMax(4.0, 14 - (f - 3) * 1.5);
+    if (f < 3)
+        nivel.patron = "LRLBLFLTLRLOLBLF";
+    else if (f < 6)
+        nivel.patron = "LRTLOELTRLOTBLFTLOE";
+    else
+        nivel.patron = "LRTOETLOTRLOETBFTOE";
+    hilo->ajustarViento(nivel.vientoX, nivel.vientoY, nivel.turbulencia);
+}
+
+void VistaJuego::subirFaseLibre()
+{
+    faseLibre++;
+    aplicarFaseLibre();
+    if (faseLibre == 3) {
+        bengalas = 3;
+        registrar("Se activan los misiles: recibes 3 bengalas");
+    }
+    if (faseLibre >= FASE_PICO)
+        mostrarAviso("¡PICO DE DIFICULTAD! Ya nadie sale vivo de aquí.");
+    else
+        mostrarAviso("FASE " + QString::number(faseLibre + 1) + ": más enemigos adelante");
+    registrar("Modo libre: fase " + QString::number(faseLibre + 1));
+    if (faseLibre >= FASE_APOCALIPSIS && !apocalipsis) {
+        apocalipsis = true;
+        registrar("El cielo se tiñe de fuego");
+    }
 }
 
 void VistaJuego::continuar(int numeroNivel, QString nombrePiloto, int rescatadosGuardados, int saludGuardada,
@@ -300,6 +370,7 @@ void VistaJuego::crearZonasNuevas()
             for (int i = 0; i < MAX_ZONAS; i++) {
                 if (zonas[i] == nullptr) {
                     zonas[i] = new Plataforma(tipo, ancho);
+                    zonas[i]->conBengalas = nivel.hayMisiles;
                     zonas[i]->setPos(x, y);
                     escena->addItem(zonas[i]);
                     if (tipo == ZONA_RESCATE) {
@@ -334,6 +405,8 @@ void VistaJuego::crearZonasNuevas()
                     drones[i]->setX(x + (creadas % 3) * 40);
                     if (creadas % 2)
                         drones[i]->variante = 1;
+                    if (rand() % 1000 < 15)
+                        drones[i]->variante = 2;
                     escena->addItem(drones[i]);
                     creadas++;
                 }
@@ -464,6 +537,8 @@ void VistaJuego::revisarPlataforma()
             rescatados++;
             puntaje = puntaje + 150;
             registrar(nombre + " está a salvo");
+            if (modoLibre && rescatados / CIVILES_POR_FASE > faseLibre)
+                subirFaseLibre();
             if (rescatados >= nivel.metaCiviles)
                 terminar(true, "Todos los civiles fueron evacuados");
         }
@@ -484,8 +559,15 @@ void VistaJuego::revisarPlataforma()
                 balasEstaVisita++;
             }
         }
+        if (nivel.hayMisiles && !bengalaEstaVisita && bengalas < 4) {
+            bengalas++;
+            bengalaEstaVisita = true;
+            registrar("Bengala recargada");
+        }
         if (balasEstaVisita > 0)
             texto = texto + "   Balas +" + QString::number(balasEstaVisita);
+        if (bengalaEstaVisita)
+            texto = texto + "   Bengala +1";
         mostrarAviso(texto);
         if (heli->getCombustible() > 40)
             alertaCombustible = false;
@@ -501,11 +583,14 @@ void VistaJuego::terminarRecarga()
     if (balasEstaVisita > 0)
         registrar("Munición recargada: +" + QString::number(balasEstaVisita));
     balasEstaVisita = 0;
+    bengalaEstaVisita = false;
     esperaBala = 0;
 
     if (!repostando)
         return;
     repostando = false;
+    if (modoLibre)
+        return;
     limiteRecarga = limiteRecarga - 20;
     if (limiteRecarga < 20)
         limiteRecarga = 20;
@@ -586,10 +671,48 @@ void VistaJuego::moverDrones()
             continue;
 
         drones[i]->mover();
+        double dx = heli->x() - drones[i]->x();
+        double dy = heli->y() - drones[i]->y();
+        double distancia = sqrt(dx * dx + dy * dy);
+        bool heliVivo = heli->getEstado() != DESTRUIDO;
+
+        if (drones[i]->esDron() && !drones[i]->persiguiendo && heliVivo && distancia < 200) {
+            drones[i]->persiguiendo = true;
+            registrar("Un dron enemigo te persigue");
+        }
+        if (drones[i]->persiguiendo && heliVivo)
+            drones[i]->perseguir(heli->x(), heli->y());
+
+        if (drones[i]->esMinaDeTiempo() && !drones[i]->cuentaActiva && heliVivo && distancia < 130) {
+            drones[i]->activarCuenta();
+            mostrarAviso("¡Mina de tiempo activada! Aléjate");
+            registrar("Mina de tiempo activada");
+        }
+        if (drones[i]->cuentaTerminada()) {
+            crearParticulas(drones[i]->x(), drones[i]->y(), 45, false);
+            AudioManager::instancia()->reproducirEfecto("explosion");
+            if (heliVivo && distancia < 140) {
+                invulnerable = 0;
+                danar(50, "Explosión de mina de tiempo");
+            }
+            delete drones[i];
+            drones[i] = nullptr;
+            continue;
+        }
+
         if (drones[i]->x() < maxCamaraX - 1000) {
             delete drones[i];
             drones[i] = nullptr;
-        } else if (invulnerable <= 0 && heli->getEstado() != DESTRUIDO && heli->collidesWithItem(drones[i])) {
+        } else if (drones[i]->esMinaDeTiempo()) {
+            continue;
+        } else if (drones[i]->persiguiendo && invulnerable <= 0 && heliVivo
+                   && heli->collidesWithItem(drones[i])) {
+            crearParticulas(drones[i]->x(), drones[i]->y(), 24, false);
+            AudioManager::instancia()->reproducirEfecto("explosion");
+            danar(nivel.danioMina, "Un dron te alcanzó");
+            delete drones[i];
+            drones[i] = nullptr;
+        } else if (invulnerable <= 0 && heliVivo && heli->collidesWithItem(drones[i])) {
             int empujeX = 1;
             if (heli->x() < drones[i]->x())
                 empujeX = -1;
@@ -614,7 +737,7 @@ void VistaJuego::moverNaves()
                 break;
             }
         }
-        esperaNave = modoLibre ? qMax(4.0, 13.0 - tiempoJugado / 90.0) : (nivel.numero == 3 ? 7.5 : 12.0);
+        esperaNave = modoLibre ? qMax(2.0, 14.0 - faseLibre * 1.4) : (nivel.numero == 3 ? 7.5 : 12.0);
     }
     for (int i = 0; i < MAX_NAVES; ++i) {
         if (!naves[i])
@@ -697,6 +820,32 @@ void VistaJuego::moverProyectiles()
         if (terreno->esSolido(bala->x(), bala->y()))
             borrar = true;
 
+        for (int i = 0; i < MAX_ZONAS && !borrar; i++) {
+            if (zonas[i] == nullptr || zonas[i]->getTipo() != ZONA_RESCATE)
+                continue;
+            Civil *herido = zonas[i]->civilTocado(bala);
+            if (herido == nullptr)
+                continue;
+            borrar = true;
+            QString nombre = herido->getNombre();
+            crearParticulas(herido->x(), herido->y() - 12, 22, true);
+            AudioManager::instancia()->reproducirEfecto("sangre");
+            zonas[i]->quitarCivil(herido);
+            if (bala->esDelJugador()) {
+                civilesMuertos++;
+                puntaje = puntaje - 100;
+                if (puntaje < 0)
+                    puntaje = 0;
+                registrar(nombre + " murió por tu disparo");
+                mostrarAviso("¡Le disparaste a un civil! -100 pts");
+                if (civilesMuertos >= 3)
+                    terminar(false, "Mataste a 3 civiles");
+            } else {
+                registrar(nombre + " murió por fuego enemigo");
+                mostrarAviso("¡El enemigo alcanzó a un civil!");
+            }
+        }
+
         if (!borrar && bala->esDelJugador()) {
             for (int i = 0; i < MAX_TORRETAS && !borrar; i++) {
                 if (torretas[i] != nullptr && bala->collidesWithItem(torretas[i])) {
@@ -716,12 +865,32 @@ void VistaJuego::moverProyectiles()
             for (int i = 0; i < MAX_DRONES && !borrar; i++) {
                 if (drones[i] != nullptr && bala->collidesWithItem(drones[i])) {
                     borrar = true;
-                    crearParticulas(bala->x(), bala->y(), 4, false);
+                    if (drones[i]->persiguiendo) {
+                        drones[i]->vida--;
+                        drones[i]->update();
+                        crearParticulas(bala->x(), bala->y(), 4, false);
+                    }
+                    if (drones[i]->persiguiendo && drones[i]->vida <= 0) {
+                        crearParticulas(drones[i]->x(), drones[i]->y(), 24, false);
+                        AudioManager::instancia()->reproducirEfecto("explosion");
+                        delete drones[i];
+                        drones[i] = nullptr;
+                        derribos++;
+                        puntaje = puntaje + 30;
+                        registrar("Dron perseguidor derribado");
+                    } else if (!drones[i]->persiguiendo) {
+                        crearParticulas(bala->x(), bala->y(), 4, false);
+                    }
                 }
             }
             for (int i = 0; i < MAX_NAVES && !borrar; i++) {
                 if (naves[i] != nullptr && bala->collidesWithItem(naves[i])) {
                     borrar = true;
+                    naves[i]->vida--;
+                    naves[i]->update();
+                    crearParticulas(bala->x(), bala->y(), 4, false);
+                    if (naves[i]->vida > 0)
+                        continue;
                     crearParticulas(naves[i]->x(), naves[i]->y(), 30, false);
                     AudioManager::instancia()->reproducirEfecto("explosion");
                     delete naves[i];
@@ -729,25 +898,6 @@ void VistaJuego::moverProyectiles()
                     derribos++;
                     puntaje += 75;
                     registrar("Nave enemiga derribada");
-                }
-            }
-            for (int i = 0; i < MAX_ZONAS && !borrar; i++) {
-                if (zonas[i] == nullptr || zonas[i]->getTipo() != ZONA_RESCATE)
-                    continue;
-                Civil *herido = zonas[i]->civilTocado(bala);
-                if (herido != nullptr) {
-                    borrar = true;
-                    QString nombre = herido->getNombre();
-                    crearParticulas(herido->x(), herido->y() - 12, 22, true);
-                    zonas[i]->quitarCivil(herido);
-                    civilesMuertos++;
-                    puntaje = puntaje - 100;
-                    if (puntaje < 0)
-                        puntaje = 0;
-                    registrar(nombre + " murió por tu disparo");
-                    mostrarAviso("¡Le disparaste a un civil! -100 pts");
-                    if (civilesMuertos >= 3)
-                        terminar(false, "Mataste a 3 civiles");
                 }
             }
             for (int i = 0; i < MAX_MISILES && !borrar; i++) {
@@ -874,6 +1024,7 @@ void VistaJuego::disparar()
     escena->addItem(bala);
     proyectiles.insertar(bala);
     recargaArma = 0.2;
+    AudioManager::instancia()->reproducirEfecto("disparo");
     if (balas > 0)
         balas--;
 }
@@ -969,12 +1120,12 @@ void VistaJuego::terminar(bool victoria, QString razon)
         AudioManager::instancia()->reproducirEfecto("derrota");
 
     if (victoria) {
-        tiempoFin = 1.2;
+        tiempoFin = 2.0;
         puntaje = puntaje + (int)tiempoRestante * 3 + heli->getSalud() * 2;
         registrar("Misión completada");
         mostrarAviso("¡Misión completada!");
     } else {
-        tiempoFin = 2.0;
+        tiempoFin = 3.2;
         registrar("Misión fallida: " + razon);
         mostrarAviso(razon);
     }
@@ -1071,18 +1222,26 @@ bool VistaJuego::paso()
 
     tiempoJugado = tiempoJugado + DT;
     tiempoRestante = tiempoRestante - DT;
-    if (modoLibre && tiempoJugado - ultimaEscalada >= 30.0) {
+    if (modoLibre && faseLibre >= FASE_PICO && tiempoJugado - ultimaEscalada >= 15.0) {
         ultimaEscalada = tiempoJugado;
-        if (nivel.cadenciaTorreta > 0.42)
-            nivel.cadenciaTorreta *= 0.88;
-        if (nivel.intervaloOleada > 3.0)
-            nivel.intervaloOleada *= 0.86;
-        if (nivel.misilesPorOleada < 6)
+        nivel.cadenciaTorreta = nivel.cadenciaTorreta * 0.85;
+        nivel.intervaloOleada = qMax(1.5, nivel.intervaloOleada * 0.8);
+        if (nivel.misilesPorOleada < 10)
             nivel.misilesPorOleada++;
-        if (nivel.velocidadBala < 620)
-            nivel.velocidadBala += 25;
-        mostrarAviso("¡PELIGRO! La dificultad ha aumentado.");
-        registrar("Escalada de dificultad: " + QString::number((int)(tiempoJugado / 30)));
+        nivel.velocidadBala = nivel.velocidadBala + 40;
+        nivel.danioBala = nivel.danioBala + 2;
+        nivel.gastoCombustible = nivel.gastoCombustible + 0.15;
+        nivel.turbulencia = nivel.turbulencia + 60;
+        hilo->ajustarViento(nivel.vientoX, nivel.vientoY, nivel.turbulencia);
+        mostrarAviso("¡La ofensiva enemiga no se detiene!");
+    }
+    if (apocalipsis && transicionFondo < 1) {
+        transicionFondo = transicionFondo + DT / 3.0;
+        if (transicionFondo > 1)
+            transicionFondo = 1;
+        double t = transicionFondo;
+        nivel.colorSuelo = QColor((int)(34 + 12 * t), (int)(29 - 9 * t), (int)(54 - 36 * t));
+        nivel.colorEdificio = QColor((int)(46 + 14 * t), (int)(41 - 13 * t), (int)(79 - 53 * t));
     }
     recargaArma = recargaArma - DT;
     invulnerable = invulnerable - DT;
@@ -1093,7 +1252,8 @@ bool VistaJuego::paso()
     if (teclaDisparo)
         disparar();
 
-    heli->setSubiendo(teclaArriba);
+    bloqueoTecho = bloqueoTecho - DT;
+    heli->setSubiendo(teclaArriba && bloqueoTecho <= 0);
     int direccion = 0;
     if (teclaDerecha)
         direccion = 1;
@@ -1113,7 +1273,9 @@ bool VistaJuego::paso()
     }
     if (heli->y() < 34) {
         heli->setY(34);
-        heli->frenarY();
+        heli->rebotarTecho();
+        bloqueoTecho = 0.4;
+        mostrarAviso("Altura máxima");
     }
 
     double camaraObjetivo = heli->x() - 330;
@@ -1155,7 +1317,7 @@ bool VistaJuego::paso()
     if (!modoLibre && tiempoRestante <= 0)
         terminar(false, "Se acabó el tiempo");
 
-    if (nivel.numero == 3) {
+    if (nivel.numero == 3 || apocalipsis) {
         if (relampago <= 0 && rand() % 300 == 0) {
             relampago = 0.15;
             escena->setBackgroundBrush(QColor(140, 150, 185));
@@ -1348,6 +1510,11 @@ int VistaJuego::getBalas()
 {
     return balas;
 }
+
+int VistaJuego::getFaseLibre()
+{
+    return faseLibre;
+}
 int VistaJuego::getBengalas()
 {
     return bengalas;
@@ -1431,14 +1598,234 @@ void VistaJuego::drawBackground(QPainter *painter, const QRectF &rect)
 {
     Q_UNUSED(rect);
     QRectF visible = mapToScene(viewport()->rect()).boundingRect();
-    EstiloVisual::paisaje(*painter, visible, temaFondo, camaraX);
+    if (!(modoLibre && transicionFondo >= 1))
+        EstiloVisual::paisaje(*painter, visible, temaFondo, camaraX);
+    if (modoLibre && transicionFondo > 0) {
+        painter->save();
+        painter->setOpacity(transicionFondo);
+        EstiloVisual::paisaje(*painter, visible, 5, camaraX);
+        painter->restore();
+    }
     if (heli && relampago > 0)
         painter->fillRect(visible, QColor(210, 230, 255, 65));
+}
+
+static void dibujarPanel(QPainter *p, QRectF r)
+{
+    p->setPen(QPen(QColor(120, 150, 110, 120), 1));
+    p->setBrush(QColor(8, 16, 14, 165));
+    p->drawRoundedRect(r, 6, 6);
+}
+
+static void dibujarBarra(QPainter *p, QRectF r, double valor, QColor color)
+{
+    p->setPen(Qt::NoPen);
+    p->setBrush(QColor(30, 44, 40));
+    p->drawRoundedRect(r, 3, 3);
+    double ancho = r.width() * qBound(0.0, valor / 100.0, 1.0);
+    p->setBrush(color);
+    p->drawRoundedRect(QRectF(r.x(), r.y(), ancho, r.height()), 3, 3);
+}
+
+QString VistaJuego::textoDerrota(QString motivo)
+{
+    if (motivo == "Mataste a 3 civiles")
+        return "PERDISTE POR MATAR CIVILES";
+    if (motivo == "Helicóptero derribado")
+        return "PERDISTE: TE DERRIBARON";
+    if (motivo == "Aterrizaje demasiado brusco")
+        return "PERDISTE POR ATERRIZAR MUY BRUSCO";
+    if (motivo == "Te quedaste sin combustible")
+        return "PERDISTE POR QUEDARTE SIN COMBUSTIBLE";
+    if (motivo == "Se acabó el tiempo")
+        return "PERDISTE: SE ACABÓ EL TIEMPO";
+    return "PERDISTE: " + motivo.toUpper();
+}
+
+void VistaJuego::dibujarHUD(QPainter *p)
+{
+    QColor blanco(232, 240, 228);
+    QColor ambar(255, 200, 97);
+    QColor rojo(255, 74, 61);
+    bool parpadeo = ((int)(tiempoJugado * 4)) % 2 == 0;
+
+    dibujarPanel(p, QRectF(8, 8, 236, 60));
+    QColor colorSalud(119, 217, 156);
+    if (heli->getSalud() < 60)
+        colorSalud = ambar;
+    if (heli->getSalud() < 30)
+        colorSalud = rojo;
+    iconoCorazon(p, 26, 26, 20, rojo);
+    dibujarBarra(p, QRectF(42, 19, 146, 12), heli->getSalud(), colorSalud);
+    QColor colorCombustible(83, 199, 225);
+    if (heli->getCombustible() < 20 && parpadeo)
+        colorCombustible = rojo;
+    iconoBidon(p, 26, 52, 20, QColor(83, 199, 225));
+    dibujarBarra(p, QRectF(42, 45, 146, 12), heli->getCombustible(), colorCombustible);
+    p->setPen(QPen(blanco, 2));
+    double marca = 42 + 146 * limiteRecarga / 100.0;
+    p->drawLine(QPointF(marca, 42), QPointF(marca, 60));
+    p->setFont(Fuentes::textoFuerte(10));
+    p->setPen(blanco);
+    p->drawText(QRectF(190, 15, 52, 20), Qt::AlignCenter, QString::number(heli->getSalud()));
+    p->drawText(QRectF(190, 41, 52, 20), Qt::AlignCenter, QString::number((int)heli->getCombustible()) + "%");
+
+    dibujarPanel(p, QRectF(252, 8, 140, 60));
+    p->setFont(Fuentes::textoFuerte(12));
+    iconoBala(p, 270, 27, 22, ambar);
+    if (balas < 0) {
+        iconoInfinito(p, 310, 27, 30, ambar);
+    } else {
+        p->setPen(balas == 0 && parpadeo ? rojo : blanco);
+        p->drawText(QRectF(286, 15, 104, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                    QString::number(balas) + " balas");
+    }
+    if (nivel.hayMisiles) {
+        iconoBengala(p, 270, 54, 22);
+        p->setPen(blanco);
+        p->drawText(QRectF(286, 41, 104, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                    QString::number(bengalas) + " bengalas");
+    } else {
+        p->setPen(QColor(150, 160, 150));
+        p->drawText(QRectF(262, 41, 126, 24), Qt::AlignLeft | Qt::AlignVCenter, "Recarga en F");
+    }
+
+    int tiempo = modoLibre ? (int)tiempoJugado : getTiempoRestante();
+    QString segundos = QString::number(tiempo % 60);
+    if (tiempo % 60 < 10)
+        segundos = "0" + segundos;
+    double centro = anchoHUD / 2;
+    dibujarPanel(p, QRectF(centro - 52, 8, 104, 60));
+    QColor colorTiempo = blanco;
+    if (!modoLibre && tiempo < 30)
+        colorTiempo = rojo;
+    iconoReloj(p, centro - 32, 27, 22, colorTiempo);
+    p->setFont(Fuentes::textoFuerte(17));
+    p->setPen(colorTiempo);
+    p->drawText(QRectF(centro - 18, 10, 68, 34), Qt::AlignCenter,
+                QString::number(tiempo / 60) + ":" + segundos);
+    p->setFont(Fuentes::textoFuerte(11));
+    p->setPen(ambar);
+    p->drawText(QRectF(centro - 52, 42, 104, 22), Qt::AlignCenter, QString::number(puntaje) + " pts");
+
+    double d1 = anchoHUD - 338;
+    dibujarPanel(p, QRectF(d1, 8, 146, 60));
+    p->setFont(Fuentes::textoFuerte(12));
+    iconoCivil(p, d1 + 18, 27, 22, QColor(103, 217, 203));
+    p->setPen(blanco);
+    QString textoRescate = QString::number(rescatados);
+    if (!modoLibre)
+        textoRescate = textoRescate + " / " + QString::number(nivel.metaCiviles);
+    p->drawText(QRectF(d1 + 34, 15, 112, 24), Qt::AlignLeft | Qt::AlignVCenter, textoRescate + " a salvo");
+    iconoCivil(p, d1 + 18, 53, 22, ambar);
+    p->setPen(blanco);
+    p->drawText(QRectF(d1 + 34, 41, 112, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                QString::number(cabina.tamano()) + " / 4 a bordo");
+
+    double d2 = anchoHUD - 184;
+    dibujarPanel(p, QRectF(d2, 8, 176, 60));
+    iconoCalavera(p, d2 + 18, 27, 22, civilesMuertos > 0 ? rojo : QColor(150, 160, 150));
+    p->setPen(civilesMuertos > 0 ? rojo : blanco);
+    p->drawText(QRectF(d2 + 34, 15, 138, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                QString::number(civilesMuertos) + " / 3 muertos");
+    if (radarDistancia >= 0) {
+        iconoFlecha(p, d2 + 18, 53, 22, radarDireccion < 0 ? -1 : 1, QColor(103, 217, 203));
+        p->setPen(blanco);
+        p->drawText(QRectF(d2 + 34, 41, 70, 24), Qt::AlignLeft | Qt::AlignVCenter,
+                    QString::number((int)(radarDistancia / 10)) + " m");
+    }
+    int velocidad = (int)heli->getVelocidadY();
+    QColor colorVelocidad(119, 217, 156);
+    if (velocidad > nivel.toleranciaAterrizaje * 0.6)
+        colorVelocidad = ambar;
+    if (velocidad > nivel.toleranciaAterrizaje)
+        colorVelocidad = rojo;
+    p->setPen(colorVelocidad);
+    p->drawText(QRectF(d2 + 92, 41, 80, 24), Qt::AlignRight | Qt::AlignVCenter,
+                "VEL " + QString::number(velocidad) + "/" + QString::number((int)nivel.toleranciaAterrizaje));
+
+    QString textoAviso = getAviso();
+    if (!textoAviso.isEmpty() && !terminado) {
+        p->setFont(Fuentes::textoFuerte(13));
+        double ancho = QFontMetricsF(p->font()).horizontalAdvance(textoAviso) + 36;
+        QRectF caja(centro - ancho / 2, 76, ancho, 28);
+        p->setPen(Qt::NoPen);
+        p->setBrush(QColor(8, 16, 14, 190));
+        p->drawRoundedRect(caja, 14, 14);
+        p->setPen(ambar);
+        p->drawText(caja, Qt::AlignCenter, textoAviso);
+    }
+}
+
+void VistaJuego::dibujarFinal(QPainter *p)
+{
+    if (gano) {
+        double avance = qBound(0.0, 1.0 - tiempoFin / 2.0, 1.0);
+        int alfa = (int)(qMin(1.0, avance * 3) * 255);
+        p->fillRect(QRectF(0, 220, anchoHUD, 90), QColor(10, 40, 24, alfa * 180 / 255));
+        p->setFont(Fuentes::textoFuerte(34));
+        p->setPen(QColor(126, 217, 87, alfa));
+        p->drawText(QRectF(0, 220, anchoHUD, 90), Qt::AlignCenter, "MISIÓN CUMPLIDA");
+        return;
+    }
+
+    double avance = qBound(0.0, 1.0 - tiempoFin / 3.2, 1.0);
+
+    QRadialGradient sombra(QPointF(anchoHUD / 2, 280), anchoHUD * 0.6);
+    sombra.setColorAt(0.0, QColor(120, 0, 0, (int)(40 * avance)));
+    sombra.setColorAt(1.0, QColor(150, 0, 0, (int)(200 * avance)));
+    p->fillRect(QRectF(0, 0, anchoHUD, 560), sombra);
+
+    double temblor = 0;
+    if (avance < 0.35)
+        temblor = sin(tiempoFin * 70) * 8 * (1 - avance / 0.35);
+
+    double entrada = qMin(1.0, avance / 0.3);
+    double escala = 1.6 - 0.6 * entrada;
+    p->save();
+    p->translate(anchoHUD / 2 + temblor, 245);
+    p->scale(escala, escala);
+    p->setFont(Fuentes::textoFuerte(40));
+    p->setPen(QColor(0, 0, 0, (int)(160 * entrada)));
+    p->drawText(QRectF(-400 + 3, -40 + 3, 800, 80), Qt::AlignCenter, "MISIÓN FALLIDA");
+    p->setPen(QColor(255, 235, 225, (int)(255 * entrada)));
+    p->drawText(QRectF(-400, -40, 800, 80), Qt::AlignCenter, "MISIÓN FALLIDA");
+    p->restore();
+
+    if (avance > 0.3) {
+        QString razon = "[ " + textoDerrota(motivo) + " ]";
+        int letras = (int)(razon.length() * qMin(1.0, (avance - 0.3) / 0.35));
+        QString visible = razon.left(letras);
+        p->setFont(Fuentes::textoFuerte(19));
+        double ancho = QFontMetricsF(p->font()).horizontalAdvance(razon) + 40;
+        QRectF caja(anchoHUD / 2 - ancho / 2, 292, ancho, 40);
+        p->setPen(QPen(QColor(255, 74, 61), 2));
+        p->setBrush(QColor(25, 0, 0, 200));
+        p->drawRect(caja);
+        p->setPen(QColor(255, 74, 61));
+        p->drawText(caja, Qt::AlignCenter, visible);
+    }
 }
 
 void VistaJuego::drawForeground(QPainter *painter, const QRectF &rect)
 {
     Q_UNUSED(rect);
+    if (heli == nullptr)
+        return;
+
+    painter->save();
+    painter->resetTransform();
+    double escala = transform().m11();
+    anchoHUD = viewport()->width() / escala;
+    painter->translate(0, (viewport()->height() - ALTO * escala) / 2);
+    painter->scale(escala, escala);
+    painter->setRenderHint(QPainter::Antialiasing);
+    if (!cuentaRegresiva)
+        dibujarHUD(painter);
+    if (terminado)
+        dibujarFinal(painter);
+    painter->restore();
+
     if (!cuentaRegresiva)
         return;
     painter->save();
@@ -1468,17 +1855,18 @@ void VistaJuego::drawForeground(QPainter *painter, const QRectF &rect)
 
 bool VistaJuego::guardarPartida()
 {
-    if (!heli || terminado || !pausado)
+    if (!permitirGuardado || !heli || terminado || !pausado)
         return false;
     QByteArray contenido;
     QDataStream s(&contenido, QIODevice::WriteOnly);
     s.setVersion(QDataStream::Qt_6_0);
-    s << quint32(0x48525234) << nivel.numero << modoLibre << camaraX << maxCamaraX << tiempoRestante
+    s << quint32(0x48525238) << nivel.numero << modoLibre << camaraX << maxCamaraX << tiempoRestante
       << tiempoJugado << rescatados << puntaje << derribos << impactos << numeroCivil << esperaEmbarque
       << recargaArma << invulnerable << esperaOleada << esperaNave << esperaLanzamiento
       << esperaSinCombustible << reparacion << ultimaEscalada << nivel.cadenciaTorreta
       << nivel.intervaloOleada << nivel.misilesPorOleada << nivel.velocidadBala << balas << civilesMuertos
-      << limiteRecarga << repostando << balasEstaVisita << esperaBala << bengalas << civilesPerdidos;
+      << limiteRecarga << repostando << balasEstaVisita << esperaBala << bengalas << civilesPerdidos
+      << bengalaEstaVisita << faseLibre << transicionFondo << apocalipsis;
     s << heli->pos() << heli->velocidadX << heli->velocidadY << heli->angulo << heli->salud
       << heli->combustible << heli->estado << heli->giroRotor;
     s << terreno->primeraColumna << terreno->liberadas << terreno->altoSuelo << qint8(terreno->estructura)
@@ -1505,7 +1893,8 @@ bool VistaJuego::guardarPartida()
         Obstaculo *d = drones[i];
         s << bool(d);
         if (d)
-            s << d->pos() << d->centro << d->amplitud << d->tiempo << d->variante;
+            s << d->pos() << d->centro << d->amplitud << d->tiempo << d->variante << d->persiguiendo
+              << d->cuentaActiva << d->cuenta << d->vida;
     }
     for (int i = 0; i < MAX_TORRETAS; i++) {
         Enemigo *e = torretas[i];
@@ -1517,7 +1906,7 @@ bool VistaJuego::guardarPartida()
         NaveEnemiga *n = naves[i];
         s << bool(n);
         if (n)
-            s << n->pos() << n->origenY << n->fase << n->recarga;
+            s << n->pos() << n->origenY << n->fase << n->recarga << n->vida;
     }
     for (int i = 0; i < MAX_MISILES; i++) {
         Misil *m = misiles[i];
@@ -1556,7 +1945,7 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
     int numero = 0;
     bool libre = false;
     s >> magia >> numero >> libre;
-    if (magia != 0x48525234 || numero < 1 || numero > 3)
+    if (magia != 0x48525238 || numero < 1 || numero > 3)
         return false;
     iniciar(numero, nombrePiloto);
     timer->stop();
@@ -1578,7 +1967,9 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
         >> esperaNave >> esperaLanzamiento >> esperaSinCombustible >> reparacion >> ultimaEscalada
         >> nivel.cadenciaTorreta >> nivel.intervaloOleada >> nivel.misilesPorOleada >> nivel.velocidadBala
         >> balas >> civilesMuertos >> limiteRecarga >> repostando >> balasEstaVisita >> esperaBala >> bengalas
-        >> civilesPerdidos;
+        >> civilesPerdidos >> bengalaEstaVisita >> faseLibre >> transicionFondo >> apocalipsis;
+    if (libre)
+        aplicarFaseLibre();
     QPointF pos;
     s >> pos >> heli->velocidadX >> heli->velocidadY >> heli->angulo >> heli->salud >> heli->combustible
         >> heli->estado >> heli->giroRotor;
@@ -1627,6 +2018,7 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
             || tipo > ZONA_COMBUSTIBLE || ancho < 1 || ancho > 500)
             return fallo();
         Plataforma *z = new Plataforma(tipo, ancho);
+        z->conBengalas = nivel.hayMisiles;
         zonas[i] = z;
         escena->addItem(z);
         z->setPos(pos);
@@ -1642,7 +2034,12 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
             continue;
         double centro = 0, amplitud = 0, tiempo = 0;
         int variante = 0;
-        s >> pos >> centro >> amplitud >> tiempo >> variante;
+        bool persiguiendo = false;
+        bool cuentaActiva = false;
+        double cuenta = 3;
+        int vidaDron = 2;
+        s >> pos >> centro >> amplitud >> tiempo >> variante >> persiguiendo >> cuentaActiva >> cuenta
+            >> vidaDron;
         if (s.status() != QDataStream::Ok)
             return fallo();
         Obstaculo *d = new Obstaculo(centro, amplitud);
@@ -1650,6 +2047,10 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
         d->setPos(pos);
         d->tiempo = tiempo;
         d->variante = variante;
+        d->persiguiendo = persiguiendo;
+        d->cuentaActiva = cuentaActiva;
+        d->cuenta = cuenta;
+        d->vida = vidaDron;
         escena->addItem(d);
     }
     for (int i = 0; i < MAX_TORRETAS; i++) {
@@ -1677,13 +2078,15 @@ bool VistaJuego::cargarEstado(QString nombrePiloto)
         if (!activo)
             continue;
         double origen = 0, fase = 0, recarga = 0;
-        s >> pos >> origen >> fase >> recarga;
+        int vidaNave = 3;
+        s >> pos >> origen >> fase >> recarga >> vidaNave;
         if (s.status() != QDataStream::Ok)
             return fallo();
         NaveEnemiga *n = new NaveEnemiga(pos.x(), pos.y());
         naves[i] = n;
         n->origenY = origen;
         n->fase = fase;
+        n->vida = vidaNave;
         n->recarga = recarga;
         escena->addItem(n);
     }

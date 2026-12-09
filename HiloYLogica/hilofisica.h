@@ -17,6 +17,7 @@ public:
 
     void configurar(double vientoBaseX, double vientoBaseY, double fuerzaTurbulencia);
     void detener();
+    void ajustarViento(double vientoBaseX, double vientoBaseY, double fuerzaTurbulencia);
 
     void enviarHelicoptero(double x, double y);
     void enviarSenuelo(bool activo, double x, double y);

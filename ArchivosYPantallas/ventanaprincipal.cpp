@@ -23,10 +23,36 @@
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QShortcut>
+#include <QResizeEvent>
+#include "escala.h"
+#include "iconoperfil.h"
+#include "cuentausuario.h"
+#include "dialogoavatar.h"
+#include "dialogoclave.h"
+#include <QTimer>
 #include <QKeySequence>
+
+void VentanaPrincipal::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    double factor = width() / 1280.0;
+    if (height() / 800.0 < factor)
+        factor = height() / 800.0;
+    if (factor < 1)
+        factor = 1;
+    if (factor > 2.5)
+        factor = 2.5;
+    if (factor - escalaActual > 0.02 || escalaActual - factor > 0.02) {
+        escalaActual = factor;
+        Escala::aplicar(pantallas, factor);
+    }
+    colocarPerfil();
+}
 
 VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
 {
+    perfil = nullptr;
+    escalaActual = 1;
     setWindowTitle("Helicopter Rescue");
     resize(1280, 800);
     QShortcut *pantallaCompleta = new QShortcut(QKeySequence(Qt::Key_F11), this);
@@ -38,6 +64,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
     });
     nivelActual = 1;
     invitadoActual = true;
+    escalaActual = 1;
 
     menu = new MenuPrincipal(this);
     instrucciones = new PantallaInstrucciones(this);
@@ -67,6 +94,18 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
     connect(menu, SIGNAL(configuracion()), this, SLOT(abrirConfiguracion()));
     connect(menu, SIGNAL(cuenta()), this, SLOT(abrirCuenta()));
     connect(menu, SIGNAL(modoLibre()), this, SLOT(iniciarModoLibre()));
+    connect(menu, SIGNAL(cerrarSesion()), this, SLOT(cerrarSesion()));
+    connect(menu, SIGNAL(borrarCuenta()), this, SLOT(borrarCuenta()));
+    connect(menu, SIGNAL(cambiarClave()), this, SLOT(cambiarClave()));
+
+    perfil = new IconoPerfil(this);
+    connect(perfil, SIGNAL(pulsado()), this, SLOT(clicPerfil()));
+    connect(pantallas, SIGNAL(currentChanged(int)), this, SLOT(cambioDePantalla(int)));
+    actualizarPerfil();
+    colocarPerfil();
+    QTimer::singleShot(300, this, [this]() {
+        abrirCuenta();
+    });
     connect(menu, SIGNAL(salir()), this, SLOT(close()));
 
     connect(instrucciones, SIGNAL(volver()), this, SLOT(mostrarMenu()));
@@ -92,19 +131,110 @@ void VentanaPrincipal::abrirConfiguracion()
 
 bool VentanaPrincipal::abrirCuenta()
 {
-    DialogoCuenta dialogo(this);
+    QString sesion = "";
+    if (!invitadoActual)
+        sesion = pilotoActual;
+    DialogoCuenta dialogo(this, true, sesion);
     if (dialogo.exec() != QDialog::Accepted)
         return false;
     pilotoActual = dialogo.usuario();
     invitadoActual = dialogo.esInvitado();
+    actualizarPerfil();
     return true;
+}
+
+void VentanaPrincipal::actualizarPerfil()
+{
+    int avatar = -1;
+    if (!invitadoActual)
+        avatar = CuentaUsuario::avatar(pilotoActual);
+    perfil->setPerfil(pilotoActual, avatar, invitadoActual);
+}
+
+void VentanaPrincipal::colocarPerfil()
+{
+    if (perfil == nullptr)
+        return;
+    perfil->setEscala(escalaActual);
+    perfil->move(width() - perfil->width() - (int)(64 * escalaActual), (int)(22 * escalaActual));
+    perfil->raise();
+}
+
+void VentanaPrincipal::cambioDePantalla(int)
+{
+    perfil->setVisible(pantallas->currentWidget() != juego);
+    perfil->raise();
+}
+
+void VentanaPrincipal::cerrarSesion()
+{
+    if (invitadoActual) {
+        QMessageBox::information(this, "Cerrar sesión", "No hay ninguna cuenta con sesión iniciada.");
+        return;
+    }
+    QString anterior = pilotoActual;
+    pilotoActual = "";
+    invitadoActual = true;
+    actualizarPerfil();
+    QMessageBox::information(this, "Cerrar sesión", "Se cerró la sesión de " + anterior + ".");
+}
+
+void VentanaPrincipal::borrarCuenta()
+{
+    if (invitadoActual) {
+        QMessageBox::information(this, "Borrar cuenta", "No hay ninguna cuenta con sesión iniciada.");
+        return;
+    }
+    QMessageBox::StandardButton respuesta = QMessageBox::question(
+        this, "Borrar cuenta",
+        "Se borrará la cuenta " + pilotoActual
+            + " y su partida guardada. Esta acción no se puede deshacer.\n\n¿Continuar?");
+    if (respuesta != QMessageBox::Yes)
+        return;
+    QString cuenta = pilotoActual;
+    CuentaUsuario::borrar(cuenta);
+    PartidaGuardada::borrar(cuenta);
+    pilotoActual = "";
+    invitadoActual = true;
+    actualizarPerfil();
+    QMessageBox::information(this, "Borrar cuenta", "La cuenta " + cuenta + " fue borrada.");
+}
+
+void VentanaPrincipal::cambiarClave()
+{
+    if (invitadoActual) {
+        QMessageBox::information(this, "Cambiar contraseña", "Primero inicia sesión con una cuenta.");
+        return;
+    }
+    DialogoClave dialogo(pilotoActual, this);
+    if (dialogo.exec() == QDialog::Accepted)
+        QMessageBox::information(this, "Cambiar contraseña", "La contraseña se cambió correctamente.");
+}
+
+void VentanaPrincipal::clicPerfil()
+{
+    if (invitadoActual) {
+        abrirCuenta();
+        return;
+    }
+    DialogoAvatar selector(this);
+    if (selector.exec() == QDialog::Accepted) {
+        CuentaUsuario::guardarAvatar(pilotoActual, selector.elegido());
+        actualizarPerfil();
+    }
 }
 
 void VentanaPrincipal::iniciarModoLibre()
 {
-    if (pilotoActual.isEmpty() && !abrirCuenta())
+    if (!abrirCuenta())
         return;
+    lanzarModoLibre();
+}
+
+void VentanaPrincipal::lanzarModoLibre()
+{
     nivelActual = 3;
+    juego->getVista()->setPermitirGuardado(!invitadoActual);
     pantallas->setCurrentWidget(juego);
     juego->iniciarLibre(pilotoActual);
     AudioManager::instancia()->reproducirMusicaNivel(3);
@@ -119,9 +249,9 @@ void VentanaPrincipal::mostrarMenu()
 
 void VentanaPrincipal::mostrarSeleccion()
 {
-    if (pilotoActual.isEmpty() && !abrirCuenta())
+    if (!abrirCuenta())
         return;
-    seleccion->preparar(pilotoActual);
+    seleccion->preparar(pilotoActual, invitadoActual);
     pantallas->setCurrentWidget(seleccion);
 }
 
@@ -139,6 +269,7 @@ void VentanaPrincipal::jugarNivel(int nivel, QString piloto)
 {
     pilotoActual = piloto;
     nivelActual = nivel;
+    juego->getVista()->setPermitirGuardado(!invitadoActual);
     pantallas->setCurrentWidget(juego);
     juego->iniciar(nivel, piloto);
     AudioManager::instancia()->reproducirMusicaNivel(nivel);
@@ -150,6 +281,11 @@ void VentanaPrincipal::continuarPartida(QString piloto)
     int nivel, rescatados, salud, tiempo, puntos;
     double combustible;
 
+    if (invitadoActual) {
+        QMessageBox::information(this, "Continuar misión", "Las partidas de invitado no se guardan.");
+        return;
+    }
+    juego->getVista()->setPermitirGuardado(true);
     if (PartidaGuardada::existe(piloto)) {
         pilotoActual = piloto;
         pantallas->setCurrentWidget(juego);
@@ -189,7 +325,10 @@ void VentanaPrincipal::finalizarPartida()
         PartidaGuardada::borrar(pilotoActual);
         archivos.borrarPartida(pilotoActual);
     }
-    if (!invitadoActual) {
+    if (!invitadoActual && vista->getModoLibre()) {
+        archivos.agregarRecord(pilotoActual, vista->getFaseLibre() + 1, vista->getPuntaje(),
+                               vista->getSegundos(), true);
+    } else if (!invitadoActual) {
         archivos.agregarRecord(pilotoActual, nivelActual, vista->getPuntaje(), vista->getSegundos());
         Jugador jugador = archivos.cargarJugador(pilotoActual);
         jugador.registrarPartida(nivelActual, vista->getGano(), vista->getPuntaje());
@@ -213,7 +352,7 @@ void VentanaPrincipal::siguienteNivel()
 void VentanaPrincipal::reintentarNivel()
 {
     if (juego->getVista()->getModoLibre())
-        iniciarModoLibre();
+        lanzarModoLibre();
     else
         jugarNivel(nivelActual, pilotoActual);
 }
@@ -227,6 +366,19 @@ void VentanaPrincipal::closeEvent(QCloseEvent *event)
             return;
         }
         v->pausar();
+        if (!v->puedeGuardar()) {
+            if (QMessageBox::question(
+                    this, "Cerrar juego",
+                    "Estás en modo invitado y la partida no se guardará. ¿Cerrar de todos modos?")
+                != QMessageBox::Yes) {
+                v->reanudar();
+                event->ignore();
+                return;
+            }
+            juego->detener();
+            QWidget::closeEvent(event);
+            return;
+        }
         QMessageBox box(QMessageBox::Question, "Cerrar juego", "¿Guardar la misión antes de cerrar?",
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
         int r = box.exec();
@@ -248,9 +400,23 @@ void VentanaPrincipal::closeEvent(QCloseEvent *event)
 
 void VentanaPrincipal::continuarDirecto()
 {
-    if (pilotoActual.isEmpty() && !abrirCuenta())
+    DialogoCuenta dialogo(this, false);
+    if (dialogo.exec() != QDialog::Accepted)
         return;
-    continuarPartida(pilotoActual);
+    QString cuenta = dialogo.usuario();
+    GestorArchivos archivos;
+    int nivel, rescatados, salud, tiempo, puntos;
+    double combustible;
+    if (!PartidaGuardada::existe(cuenta)
+        && !archivos.cargarPartida(cuenta, nivel, rescatados, salud, combustible, tiempo, puntos)) {
+        QMessageBox::information(this, "Continuar misión",
+                                 "La cuenta " + cuenta + " no tiene una partida guardada.");
+        return;
+    }
+    pilotoActual = cuenta;
+    invitadoActual = false;
+    actualizarPerfil();
+    continuarPartida(cuenta);
 }
 
 namespace {
