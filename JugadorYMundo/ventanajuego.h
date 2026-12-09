@@ -16,7 +16,8 @@ public:
 
     void iniciar(int nivel, QString piloto);
     void iniciarLibre(QString piloto);
-    void continuar(int nivel, QString piloto, int rescatados, int salud, double combustible, int tiempo, int puntos);
+    void continuar(int nivel, QString piloto, int rescatados, int salud, double combustible, int tiempo,
+                   int puntos);
     void detener();
     VistaJuego *getVista();
 
@@ -44,6 +45,7 @@ private:
     QLabel *etiquetaAviso;
     QLabel *etiquetaEvento;
     QLabel *etiquetaMemoria;
+    bool tiempoEnRojo;
 };
 
 #endif

@@ -17,6 +17,7 @@ public:
 
     void encolar(Civil *civil);
     Civil *desencolar();
+    bool quitar(Civil *civil);
     NodoRescate *primero();
     bool vacia();
     int tamano();

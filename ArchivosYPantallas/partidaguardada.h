@@ -1,24 +1,20 @@
 #ifndef PARTIDAGUARDADA_H
 #define PARTIDAGUARDADA_H
-#include <QSettings>
-#include <QCryptographicHash>
-#include <QDataStream>
-#include <QBuffer>
 
-namespace PartidaGuardada {
-inline QString clave(const QString &piloto) {
-    return "partida/v2/" + QString::fromLatin1(QCryptographicHash::hash(piloto.toUtf8(), QCryptographicHash::Sha256).toHex());
-}
-inline QByteArray leer(const QString &piloto) {
-    return QSettings(QSettings::IniFormat,QSettings::UserScope,"HelicopterRescue","HelicopterRescue").value(clave(piloto)).toByteArray();
-}
-inline bool existe(const QString &piloto) { return !leer(piloto).isEmpty(); }
-inline bool escribir(const QString &piloto, const QByteArray &datos) {
-    QSettings s(QSettings::IniFormat,QSettings::UserScope,"HelicopterRescue","HelicopterRescue");
-    s.setValue(clave(piloto),datos); s.sync(); return s.status()==QSettings::NoError;
-}
-inline void borrar(const QString &piloto) {
-    QSettings s(QSettings::IniFormat,QSettings::UserScope,"HelicopterRescue","HelicopterRescue");s.remove(clave(piloto));s.sync();
-}
-}
+#include <QString>
+#include <QByteArray>
+#include <string>
+
+class PartidaGuardada
+{
+public:
+    static QByteArray leer(QString piloto);
+    static bool existe(QString piloto);
+    static bool escribir(QString piloto, QByteArray datos);
+    static void borrar(QString piloto);
+
+private:
+    static std::string archivo(QString piloto);
+};
+
 #endif

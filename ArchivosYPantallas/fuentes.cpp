@@ -36,7 +36,19 @@ void Fuentes::cargar()
     familiaTextoFuerte = registrar(":/recursos/fuentes/clashdisplay-semibold.otf");
 }
 
-QFont Fuentes::titulo(int tamano) { return crear(familiaTitulo, tamano, 1.0); }
-QFont Fuentes::opcion(int tamano) { return crear(familiaOpcion, tamano, 1.5); }
-QFont Fuentes::texto(int tamano) { return crear(familiaTexto, tamano, 0.2); }
-QFont Fuentes::textoFuerte(int tamano) { return crear(familiaTextoFuerte, tamano, 0.3); }
+QFont Fuentes::titulo(int tamano)
+{
+    return crear(familiaTitulo, tamano, 1.0);
+}
+QFont Fuentes::opcion(int tamano)
+{
+    return crear(familiaOpcion, tamano, 1.5);
+}
+QFont Fuentes::texto(int tamano)
+{
+    return crear(familiaTexto, tamano, 0.2);
+}
+QFont Fuentes::textoFuerte(int tamano)
+{
+    return crear(familiaTextoFuerte, tamano, 0.3);
+}

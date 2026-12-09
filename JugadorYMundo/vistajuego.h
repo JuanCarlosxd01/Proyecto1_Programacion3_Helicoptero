@@ -20,6 +20,7 @@ class Obstaculo;
 class Enemigo;
 class Misil;
 class NaveEnemiga;
+class Particula;
 class HiloFisica;
 class QGraphicsEllipseItem;
 class QGraphicsLineItem;
@@ -36,8 +37,8 @@ public:
 
     void iniciar(int numeroNivel, QString nombrePiloto);
     void iniciarLibre(QString nombrePiloto);
-    void continuar(int numeroNivel, QString nombrePiloto, int rescatadosGuardados,
-                   int saludGuardada, double combustibleGuardado, int tiempoGuardado, int puntosGuardados);
+    void continuar(int numeroNivel, QString nombrePiloto, int rescatadosGuardados, int saludGuardada,
+                   double combustibleGuardado, int tiempoGuardado, int puntosGuardados);
     void detener();
     bool pausar();
     void reanudar();
@@ -67,6 +68,11 @@ public:
     int getBloquesRam();
     int getColumnasLiberadas();
     int getProyectiles();
+    int getBalas();
+    int getBengalas();
+    int getCivilesMuertos();
+    int getCivilesPerdidos();
+    int getLimiteRecarga();
 
 signals:
     void cuadroListo();
@@ -91,6 +97,9 @@ private slots:
     void recibirRadar(double distancia, int direccion);
 
 private:
+    bool paso();
+    void lanzarBengala();
+    void moverBengala();
     void crearMundo();
     void liberarMundo();
     void crearZonasNuevas();
@@ -109,6 +118,9 @@ private:
     void terminar(bool victoria, QString razon);
     void aplicarPersonalizacion();
     void enviarRadar();
+    void terminarRecarga();
+    void crearParticulas(double x, double y, int cantidad, bool sangre);
+    void moverParticulas();
 
     Nivel nivel;
     QString piloto;
@@ -124,6 +136,7 @@ private:
     Enemigo **torretas;
     Misil **misiles;
     NaveEnemiga **naves;
+    Particula **particulas;
 
     ColaRescate cabina;
     ColaMisiles colaMisiles;
@@ -155,6 +168,19 @@ private:
     int derribos;
     int impactos;
     int numeroCivil;
+    int balas;
+    int balasEstaVisita;
+    double esperaBala;
+    int bengalas;
+    double tiempoBengala;
+    double bengalaVX;
+    double bengalaVY;
+    int civilesMuertos;
+    int civilesPerdidos;
+    double acumulado;
+    QElapsedTimer relojFisica;
+    double limiteRecarga;
+    bool repostando;
 
     bool teclaArriba;
     bool teclaIzquierda;
@@ -178,6 +204,7 @@ private:
     QGraphicsEllipseItem *mira;
     QGraphicsLineItem *miraHorizontal;
     QGraphicsLineItem *miraVertical;
+    QGraphicsEllipseItem *bengala;
 };
 
 #endif

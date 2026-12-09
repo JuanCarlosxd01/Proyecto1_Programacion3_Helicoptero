@@ -8,6 +8,8 @@ class Misil : public QGraphicsRectItem
 public:
     Misil();
 
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
+
     void lanzar(double x, double y);
     void mover();
     void setVelocidad(double vx, double vy);

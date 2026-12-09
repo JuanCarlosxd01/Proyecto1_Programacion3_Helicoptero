@@ -45,7 +45,12 @@ private:
     int posPatron;
 
     friend class VistaJuego;
-    struct ZonaPendiente { int tipo; double x,y,ancho; int civiles; };
+    struct ZonaPendiente
+    {
+        int tipo;
+        double x, y, ancho;
+        int civiles;
+    };
     ZonaPendiente pendientes[COLUMNAS];
     int inicioPendiente = 0;
     int cantidadPendiente = 0;

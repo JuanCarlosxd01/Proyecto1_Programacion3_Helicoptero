@@ -86,13 +86,14 @@ SeleccionMision::SeleccionMision(QWidget *parent) : FondoNocturno(parent)
     layout->addWidget(descripcion);
     vistaPrevia = new QLabel(this);
     vistaPrevia->setAlignment(Qt::AlignCenter);
-    vistaPrevia->setFixedSize(410,265);
+    vistaPrevia->setFixedSize(410, 265);
     vistaPrevia->setStyleSheet("background:#102536;border:1px solid #527887;border-radius:9px;");
     layout->addStretch();
     layout->addWidget(botonVolver, 0, Qt::AlignLeft);
-    QHBoxLayout *principal = new QHBoxLayout(this); principal->setContentsMargins(0,0,32,0);
-    principal->addLayout(layout,1);
-    principal->addWidget(vistaPrevia,0,Qt::AlignVCenter);
+    QHBoxLayout *principal = new QHBoxLayout(this);
+    principal->setContentsMargins(0, 0, 32, 0);
+    principal->addLayout(layout, 1);
+    principal->addWidget(vistaPrevia, 0, Qt::AlignVCenter);
     describir(1);
 }
 
@@ -134,7 +135,9 @@ void SeleccionMision::actualizarPiloto()
 
     int nivel, rescatados, salud, tiempo, puntos;
     double combustible;
-    bool hayPartida = PartidaGuardada::existe(getPiloto()) || archivos.cargarPartida(getPiloto(), nivel, rescatados, salud, combustible, tiempo, puntos);
+    bool hayPartida =
+        PartidaGuardada::existe(getPiloto())
+        || archivos.cargarPartida(getPiloto(), nivel, rescatados, salud, combustible, tiempo, puntos);
     botonContinuar->setVisible(hayPartida);
 }
 
@@ -142,24 +145,61 @@ void SeleccionMision::describir(int numero)
 {
     Nivel datos;
     datos.cargar(numero);
-    QPixmap tarjeta(406,261);
-    QPainter p(&tarjeta);EstiloVisual::paisaje(p,QRectF(0,0,406,261),numero);
-    QLinearGradient velo(0,120,0,261);velo.setColorAt(0,QColor(7,18,29,0));velo.setColorAt(1,QColor(7,18,29,245));p.fillRect(tarjeta.rect(),velo);
-    p.setPen(QColor("#85efd7"));p.setFont(Fuentes::textoFuerte(14));p.drawText(QRect(15,12,380,30),Qt::AlignLeft,QString("OPERACIÓN 0%1").arg(numero));
-    p.setFont(Fuentes::textoFuerte(21));p.setPen(QColor("#ecf8ff"));p.drawText(QRect(15,180,376,42),Qt::AlignLeft|Qt::TextWordWrap,datos.nombre);
-    p.setFont(Fuentes::texto(14));p.setPen(QColor("#bcdce8"));p.drawText(QRect(15,230,376,20),Qt::AlignLeft,QString("%1 CIVILES  •  %2 S").arg(datos.metaCiviles).arg(datos.tiempoLimite));
-    p.end();vistaPrevia->setPixmap(tarjeta);
-    descripcion->setText(QString("NIVEL %1  /  ").arg(numero) + (numero==1?"INICIAL":numero==2?"AVANZADO":"EXTREMO") + "\n" + datos.historia + "\nMeta: " + QString::number(datos.metaCiviles)
+    QPixmap tarjeta(406, 261);
+    QPainter p(&tarjeta);
+    EstiloVisual::paisaje(p, QRectF(0, 0, 406, 261), numero);
+    QLinearGradient velo(0, 120, 0, 261);
+    velo.setColorAt(0, QColor(7, 18, 29, 0));
+    velo.setColorAt(1, QColor(7, 18, 29, 245));
+    p.fillRect(tarjeta.rect(), velo);
+    p.setPen(QColor("#85efd7"));
+    p.setFont(Fuentes::textoFuerte(14));
+    p.drawText(QRect(15, 12, 380, 30), Qt::AlignLeft, QString("OPERACIÓN 0%1").arg(numero));
+    p.setFont(Fuentes::textoFuerte(21));
+    p.setPen(QColor("#ecf8ff"));
+    p.drawText(QRect(15, 180, 376, 42), Qt::AlignLeft | Qt::TextWordWrap, datos.nombre);
+    p.setFont(Fuentes::texto(14));
+    p.setPen(QColor("#bcdce8"));
+    p.drawText(QRect(15, 230, 376, 20), Qt::AlignLeft,
+               QString("%1 CIVILES  •  %2 S").arg(datos.metaCiviles).arg(datos.tiempoLimite));
+    p.end();
+    vistaPrevia->setPixmap(tarjeta);
+    descripcion->setText(QString("NIVEL %1  /  ").arg(numero)
+                         + (numero == 1   ? "INICIAL"
+                            : numero == 2 ? "AVANZADO"
+                                          : "EXTREMO")
+                         + "\n" + datos.historia + "\nMeta: " + QString::number(datos.metaCiviles)
                          + " civiles en " + QString::number(datos.tiempoLimite) + " segundos.");
 }
 
-void SeleccionMision::elegirNivel1() { emit iniciarNivel(1, getPiloto()); }
-void SeleccionMision::elegirNivel2() { emit iniciarNivel(2, getPiloto()); }
-void SeleccionMision::elegirNivel3() { emit iniciarNivel(3, getPiloto()); }
-void SeleccionMision::elegirContinuar() { emit continuarPartida(getPiloto()); }
-void SeleccionMision::describirNivel1() { describir(1); }
-void SeleccionMision::describirNivel2() { describir(2); }
-void SeleccionMision::describirNivel3() { describir(3); }
+void SeleccionMision::elegirNivel1()
+{
+    emit iniciarNivel(1, getPiloto());
+}
+void SeleccionMision::elegirNivel2()
+{
+    emit iniciarNivel(2, getPiloto());
+}
+void SeleccionMision::elegirNivel3()
+{
+    emit iniciarNivel(3, getPiloto());
+}
+void SeleccionMision::elegirContinuar()
+{
+    emit continuarPartida(getPiloto());
+}
+void SeleccionMision::describirNivel1()
+{
+    describir(1);
+}
+void SeleccionMision::describirNivel2()
+{
+    describir(2);
+}
+void SeleccionMision::describirNivel3()
+{
+    describir(3);
+}
 
 void SeleccionMision::showEvent(QShowEvent *event)
 {

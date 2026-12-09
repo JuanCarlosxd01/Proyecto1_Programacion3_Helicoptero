@@ -3,10 +3,10 @@
 
 Civil::Civil(int numero)
 {
-    QString nombres[12] = {"Ana", "Luis", "Marta", "Pedro", "Sofia", "Carlos",
-                           "Lucia", "Jorge", "Elena", "Mateo", "Rosa", "Hugo"};
-    QColor colores[4] = {QColor(255, 107, 44), QColor(126, 217, 87),
-                         QColor(91, 192, 235), QColor(245, 197, 66)};
+    QString nombres[12] = {"Ana",   "Luis",  "Marta", "Pedro", "Sofia", "Carlos",
+                           "Lucia", "Jorge", "Elena", "Mateo", "Rosa",  "Hugo"};
+    QColor colores[4] = {QColor(255, 107, 44), QColor(126, 217, 87), QColor(91, 192, 235),
+                         QColor(245, 197, 66)};
 
     nombre = nombres[numero % 12];
     ropa = colores[numero % 4];

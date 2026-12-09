@@ -8,6 +8,7 @@ class DialogoConfiguracion : public QDialog
     Q_OBJECT
 public:
     explicit DialogoConfiguracion(QWidget *parent = nullptr);
+
 private:
     QSlider *musica;
     QSlider *efectos;

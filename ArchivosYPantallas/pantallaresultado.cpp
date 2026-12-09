@@ -68,7 +68,7 @@ QLabel *PantallaResultado::crearEtiqueta(QString texto, QFont fuente, QString co
 
 void PantallaResultado::mostrar(bool gano, QString motivo, int nivel, QString nombreNivel, int rescatados,
                                 int meta, int puntos, int segundos, int derribos, int impactos, int salud,
-                                PilaEventos *bitacora)
+                                PilaEventos *bitacora, int civilesMuertos, int civilesPerdidos)
 {
     if (meta == 0) {
         titulo->setText("FIN DE SUPERVIVENCIA");
@@ -88,13 +88,15 @@ void PantallaResultado::mostrar(bool gano, QString motivo, int nivel, QString no
     if (segundos % 60 < 10)
         resto = "0" + resto;
 
-    QString lineaRescate = meta > 0 ? ("Rescatados:  " + QString::number(rescatados) + " / " + QString::number(meta)) : ("Rescates realizados:  " + QString::number(rescatados));
-    estadisticas->setText(lineaRescate
-                          + "\nPuntaje:  " + QString::number(puntos)
-                          + "\nTiempo de vuelo:  " + minutos + ":" + resto
-                          + "\nDerribos:  " + QString::number(derribos)
+    QString lineaRescate =
+        meta > 0 ? ("Rescatados:  " + QString::number(rescatados) + " / " + QString::number(meta))
+                 : ("Rescates realizados:  " + QString::number(rescatados));
+    estadisticas->setText(lineaRescate + "\nPuntaje:  " + QString::number(puntos) + "\nTiempo de vuelo:  "
+                          + minutos + ":" + resto + "\nDerribos:  " + QString::number(derribos)
                           + "\nImpactos recibidos:  " + QString::number(impactos)
-                          + "\nSalud final:  " + QString::number(salud) + " %");
+                          + "\nSalud final:  " + QString::number(salud) + " %"
+                          + "\nCiviles muertos por tus disparos:  " + QString::number(civilesMuertos)
+                          + "\nCiviles perdidos a bordo:  " + QString::number(civilesPerdidos));
 
     QString texto = "";
     NodoEvento *nodo = bitacora->tope();

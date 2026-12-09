@@ -106,13 +106,13 @@ int GestorArchivos::leerRecords(Registro registros[], int maximo)
     return total;
 }
 
-void GestorArchivos::guardarPartida(QString nombre, int nivel, int rescatados, int salud,
-                                    double combustible, int tiempo, int puntos)
+void GestorArchivos::guardarPartida(QString nombre, int nivel, int rescatados, int salud, double combustible,
+                                    int tiempo, int puntos)
 {
     borrarPartida(nombre);
     ofstream archivo("partidas.txt", ios::app);
-    archivo << convertir(nombre) << " " << nivel << " " << rescatados << " " << salud << " "
-            << combustible << " " << tiempo << " " << puntos << endl;
+    archivo << convertir(nombre) << " " << nivel << " " << rescatados << " " << salud << " " << combustible
+            << " " << tiempo << " " << puntos << endl;
     archivo.close();
 }
 
@@ -161,8 +161,8 @@ void GestorArchivos::borrarPartida(QString nombre)
     while (total < MAX_REGISTROS && entrada >> n >> nv >> r >> s >> c >> t >> p) {
         if (n != convertir(nombre)) {
             nombres[total] = n;
-            datos[total] = to_string(nv) + " " + to_string(r) + " " + to_string(s) + " "
-                           + to_string(c) + " " + to_string(t) + " " + to_string(p);
+            datos[total] = to_string(nv) + " " + to_string(r) + " " + to_string(s) + " " + to_string(c) + " "
+                           + to_string(t) + " " + to_string(p);
             total++;
         }
     }

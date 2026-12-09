@@ -24,10 +24,10 @@ public:
     void agregarRecord(QString nombre, int nivel, int puntos, int segundos);
     int leerRecords(Registro registros[], int maximo);
 
-    void guardarPartida(QString nombre, int nivel, int rescatados, int salud,
-                        double combustible, int tiempo, int puntos);
-    bool cargarPartida(QString nombre, int &nivel, int &rescatados, int &salud,
-                       double &combustible, int &tiempo, int &puntos);
+    void guardarPartida(QString nombre, int nivel, int rescatados, int salud, double combustible, int tiempo,
+                        int puntos);
+    bool cargarPartida(QString nombre, int &nivel, int &rescatados, int &salud, double &combustible,
+                       int &tiempo, int &puntos);
     void borrarPartida(QString nombre);
 
 private:

@@ -17,6 +17,9 @@ HiloFisica::HiloFisica(QObject *parent) : QThread(parent)
     contador = 0;
     heliX = 0;
     heliY = 0;
+    senueloActivo = false;
+    senueloX = 0;
+    senueloY = 0;
     puntosRadar = 0;
     for (int i = 0; i < MAX_MISILES; i++) {
         misilActivo[i] = false;
@@ -40,6 +43,7 @@ void HiloFisica::configurar(double vientoBaseX, double vientoBaseY, double fuerz
     turbulencia = fuerzaTurbulencia;
     turbulenciaX = 0;
     turbulenciaY = 0;
+    senueloActivo = false;
     puntosRadar = 0;
     for (int i = 0; i < MAX_MISILES; i++)
         misilActivo[i] = false;
@@ -59,6 +63,15 @@ void HiloFisica::enviarHelicoptero(double x, double y)
     mutex.lock();
     heliX = x;
     heliY = y;
+    mutex.unlock();
+}
+
+void HiloFisica::enviarSenuelo(bool activo, double x, double y)
+{
+    mutex.lock();
+    senueloActivo = activo;
+    senueloX = x;
+    senueloY = y;
     mutex.unlock();
 }
 
@@ -142,8 +155,17 @@ void HiloFisica::guiarMisiles()
         if (!misilActivo[i])
             continue;
 
-        double dx = heliX - misilX[i];
-        double dy = heliY - misilY[i];
+        double objetivoMisilX = heliX;
+        double objetivoMisilY = heliY;
+        double giro = 0.022;
+        if (senueloActivo) {
+            objetivoMisilX = senueloX;
+            objetivoMisilY = senueloY;
+            giro = 0.07;
+        }
+
+        double dx = objetivoMisilX - misilX[i];
+        double dy = objetivoMisilY - misilY[i];
         double distancia = sqrt(dx * dx + dy * dy);
         if (distancia < 1)
             continue;
@@ -151,8 +173,8 @@ void HiloFisica::guiarMisiles()
         double deseadaX = dx / distancia * VELOCIDAD_MISIL;
         double deseadaY = dy / distancia * VELOCIDAD_MISIL;
 
-        misilVX[i] = misilVX[i] + (deseadaX - misilVX[i]) * 0.022;
-        misilVY[i] = misilVY[i] + (deseadaY - misilVY[i]) * 0.022;
+        misilVX[i] = misilVX[i] + (deseadaX - misilVX[i]) * giro;
+        misilVY[i] = misilVY[i] + (deseadaY - misilVY[i]) * giro;
 
         double rapidez = sqrt(misilVX[i] * misilVX[i] + misilVY[i] * misilVY[i]);
         if (rapidez > 0) {

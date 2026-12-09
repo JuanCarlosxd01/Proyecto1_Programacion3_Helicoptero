@@ -19,6 +19,7 @@ public:
     void detener();
 
     void enviarHelicoptero(double x, double y);
+    void enviarSenuelo(bool activo, double x, double y);
     void enviarMisil(int ranura, bool activo, double x, double y, double vx, double vy);
     void leerMisil(int ranura, double &vx, double &vy);
     void enviarPuntoRadar(int indice, double x, double y);
@@ -49,6 +50,10 @@ private:
 
     double heliX;
     double heliY;
+
+    bool senueloActivo;
+    double senueloX;
+    double senueloY;
 
     bool misilActivo[MAX_MISILES];
     double misilX[MAX_MISILES];

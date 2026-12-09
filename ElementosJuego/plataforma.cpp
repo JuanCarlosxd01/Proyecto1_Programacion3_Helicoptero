@@ -72,6 +72,25 @@ Civil *Plataforma::subirCivil()
     return civil;
 }
 
+Civil *Plataforma::civilTocado(QGraphicsItem *bala)
+{
+    NodoRescate *nodo = esperando.primero();
+    while (nodo != nullptr) {
+        if (nodo->civil->collidesWithItem(bala))
+            return nodo->civil;
+        nodo = nodo->siguiente;
+    }
+    return nullptr;
+}
+
+void Plataforma::quitarCivil(Civil *civil)
+{
+    if (esperando.quitar(civil)) {
+        delete civil;
+        ordenarCiviles();
+    }
+}
+
 int Plataforma::civilesEsperando()
 {
     return esperando.tamano();

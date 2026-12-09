@@ -24,7 +24,7 @@ Terreno::Terreno(Nivel *nivelActual)
     setZValue(1);
     setFlag(QGraphicsItem::ItemUsesExtendedStyleOption);
 
-    mapa = new int*[COLUMNAS];
+    mapa = new int *[COLUMNAS];
     for (int i = 0; i < COLUMNAS; i++) {
         mapa[i] = new int[FILAS];
         generarColumna(i, mapa[i]);
@@ -157,8 +157,8 @@ void Terreno::generarColumna(int indice, int *columna)
 
     if (hayZona) {
         if (cantidadPendiente < COLUMNAS) {
-            pendientes[(inicioPendiente + cantidadPendiente) % COLUMNAS] =
-                {zonaTipo, zonaX, zonaY, zonaAncho, zonaCiviles};
+            pendientes[(inicioPendiente + cantidadPendiente) % COLUMNAS] = {zonaTipo, zonaX, zonaY, zonaAncho,
+                                                                            zonaCiviles};
             cantidadPendiente++;
         }
         hayZona = false;
@@ -168,9 +168,14 @@ void Terreno::generarColumna(int indice, int *columna)
 
 bool Terreno::tomarZona(int &tipo, double &x, double &y, double &ancho, int &civiles)
 {
-    if (cantidadPendiente == 0) return false;
+    if (cantidadPendiente == 0)
+        return false;
     const ZonaPendiente &z = pendientes[inicioPendiente];
-    tipo = z.tipo; x = z.x; y = z.y; ancho = z.ancho; civiles = z.civiles;
+    tipo = z.tipo;
+    x = z.x;
+    y = z.y;
+    ancho = z.ancho;
+    civiles = z.civiles;
     inicioPendiente = (inicioPendiente + 1) % COLUMNAS;
     cantidadPendiente--;
     return true;
@@ -224,8 +229,11 @@ void Terreno::paint(QPainter *painter, const QStyleOptionGraphicsItem *opcion, Q
     QColor ventanaLuz(255, 200, 97);
     QColor ventanaOscura = nivel->colorEdificio.darker(150);
 
-    int inicio=primeraColumna, fin=primeraColumna+COLUMNAS;
-    if(opcion){inicio=qMax(inicio,int(floor(opcion->exposedRect.left()/TAM_BLOQUE)));fin=qMin(fin,int(ceil(opcion->exposedRect.right()/TAM_BLOQUE))+1);}
+    int inicio = primeraColumna, fin = primeraColumna + COLUMNAS;
+    if (opcion) {
+        inicio = qMax(inicio, int(floor(opcion->exposedRect.left() / TAM_BLOQUE)));
+        fin = qMin(fin, int(ceil(opcion->exposedRect.right() / TAM_BLOQUE)) + 1);
+    }
     for (int c = inicio; c < fin; c++) {
         int *columna = mapa[c % COLUMNAS];
         int x = c * TAM_BLOQUE;
@@ -236,24 +244,24 @@ void Terreno::paint(QPainter *painter, const QStyleOptionGraphicsItem *opcion, Q
 
             if (tipo == SUELO) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorSuelo.lighter(150));
-                painter->fillRect(x,y,TAM_BLOQUE,2,QColor("#78a49d"));
-                painter->fillRect(x+4,y+9,12,2,nivel->colorSuelo.darker(130));
+                painter->fillRect(x, y, TAM_BLOQUE, 2, QColor("#78a49d"));
+                painter->fillRect(x + 4, y + 9, 12, 2, nivel->colorSuelo.darker(130));
             } else if (tipo == ROCA) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorSuelo);
-                painter->fillRect(x+(c*3+fila*7)%12,y+6,6,2,nivel->colorSuelo.lighter(130));
+                painter->fillRect(x + (c * 3 + fila * 7) % 12, y + 6, 6, 2, nivel->colorSuelo.lighter(130));
             } else if (tipo == EDIFICIO) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorEdificio);
                 if ((c + fila) % 3 != 0) {
                     QColor color = ventanaOscura;
                     if ((c * 7 + fila * 3) % 5 == 0)
                         color = ventanaLuz;
-                    painter->fillRect(x+4,y+3,12,14,nivel->colorEdificio.darker(190));
-                    painter->fillRect(x+6,y+5,8,10,color);
-                    painter->fillRect(x+9,y+5,1,10,nivel->colorEdificio.darker(155));
+                    painter->fillRect(x + 4, y + 3, 12, 14, nivel->colorEdificio.darker(190));
+                    painter->fillRect(x + 6, y + 5, 8, 10, color);
+                    painter->fillRect(x + 9, y + 5, 1, 10, nivel->colorEdificio.darker(155));
                 }
             } else if (tipo == AZOTEA) {
                 painter->fillRect(x, y, TAM_BLOQUE, TAM_BLOQUE, nivel->colorEdificio.lighter(130));
-                painter->fillRect(x,y,TAM_BLOQUE,3,nivel->colorEdificio.lighter(205));
+                painter->fillRect(x, y, TAM_BLOQUE, 3, nivel->colorEdificio.lighter(205));
             }
         }
     }

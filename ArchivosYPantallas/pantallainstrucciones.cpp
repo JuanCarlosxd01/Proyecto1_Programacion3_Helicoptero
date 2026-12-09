@@ -25,7 +25,8 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
 
     controles->addWidget(crearEtiqueta("Moverse", Fuentes::textoFuerte(16), COLOR_HUESO), 1, 0);
     controles->addLayout(fila(new Tecla("A", this), new Tecla("D", this), espacio(),
-                              new Tecla(Tecla::Izquierda, this), new Tecla(Tecla::Derecha, this)), 1, 1);
+                              new Tecla(Tecla::Izquierda, this), new Tecla(Tecla::Derecha, this)),
+                         1, 1);
 
     controles->addWidget(crearEtiqueta("Apuntar", Fuentes::textoFuerte(16), COLOR_HUESO), 2, 0);
     controles->addWidget(crearEtiqueta("Cursor del mouse", Fuentes::texto(15), COLOR_LAVANDA), 2, 1);
@@ -41,10 +42,13 @@ PantallaInstrucciones::PantallaInstrucciones(QWidget *parent) : FondoNocturno(pa
 
     QLabel *subtitulo = crearEtiqueta("Cómo se juega", Fuentes::textoFuerte(17), COLOR_HUESO);
     QLabel *objetivo = crearEtiqueta(
-        "Mantén la tecla para subir y suéltala para bajar. Usa A/D o las flechas para avanzar y retroceder; apunta con el mouse y dispara con espacio o clic izquierdo. Aterriza suave en las azoteas R "
-        "para subir hasta 4 civiles: céntrate en R y espera el embarque. Llévalos a la base H, donde también reparas el "
-        "helicóptero. Reposta en las estaciones F. Las minas aéreas no se pueden destruir: "
-        "esquívalas. Si tocas el suelo demasiado rápido, el helicóptero se destruye.",
+        "Mantén la tecla para subir y suéltala para bajar. Apunta con el mouse y dispara con espacio o clic. "
+        "Aterriza suave en las azoteas R para subir hasta 4 civiles y llévalos a la base H, donde también "
+        "reparas. "
+        "En las estaciones F recargas combustible (cada vez 20% menos) y hasta 15 balas. Las minas no se "
+        "destruyen. "
+        "Si matas a 3 civiles pierdes. En el nivel 3 usa B para soltar bengalas contra los misiles. "
+        "Un aterrizaje brusco destruye el helicóptero.",
         Fuentes::texto(15), COLOR_LAVANDA);
     objetivo->setWordWrap(true);
     objetivo->setFixedWidth(470);

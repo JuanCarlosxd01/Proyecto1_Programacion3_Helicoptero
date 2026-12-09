@@ -15,7 +15,8 @@ public:
     PantallaResultado(QWidget *parent = nullptr);
 
     void mostrar(bool gano, QString motivo, int nivel, QString nombreNivel, int rescatados, int meta,
-                 int puntos, int segundos, int derribos, int impactos, int salud, PilaEventos *bitacora);
+                 int puntos, int segundos, int derribos, int impactos, int salud, PilaEventos *bitacora,
+                 int civilesMuertos, int civilesPerdidos);
 
 signals:
     void siguienteNivel();

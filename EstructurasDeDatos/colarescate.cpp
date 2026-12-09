@@ -45,6 +45,29 @@ Civil *ColaRescate::desencolar()
     return civil;
 }
 
+bool ColaRescate::quitar(Civil *civil)
+{
+    NodoRescate *anterior = nullptr;
+    NodoRescate *actual = frente;
+    while (actual != nullptr && actual->civil != civil) {
+        anterior = actual;
+        actual = actual->siguiente;
+    }
+    if (actual == nullptr)
+        return false;
+
+    if (anterior == nullptr)
+        frente = actual->siguiente;
+    else
+        anterior->siguiente = actual->siguiente;
+    if (actual == ultimo)
+        ultimo = anterior;
+
+    delete actual;
+    cantidad--;
+    return true;
+}
+
 NodoRescate *ColaRescate::primero()
 {
     return frente;

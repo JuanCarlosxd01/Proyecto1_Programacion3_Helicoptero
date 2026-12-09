@@ -24,8 +24,8 @@ protected:
 private:
     QLabel *crearEtiqueta(QString texto, QFont fuente, QColor color);
     QWidget *espacio();
-    QHBoxLayout *fila(QWidget *a, QWidget *b = nullptr, QWidget *c = nullptr,
-                      QWidget *d = nullptr, QWidget *e = nullptr);
+    QHBoxLayout *fila(QWidget *a, QWidget *b = nullptr, QWidget *c = nullptr, QWidget *d = nullptr,
+                      QWidget *e = nullptr);
 
     OpcionMenu *botonVolver;
 };

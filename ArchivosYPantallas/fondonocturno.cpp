@@ -12,7 +12,8 @@
 
 const double BASE_MONTANA[4] = {0.64, 0.72, 0.82, 0.93};
 const double ALTO_MONTANA[4] = {0.20, 0.16, 0.12, 0.09};
-const QColor COLOR_MONTANA[4] = {QColor(58, 44, 79), QColor(42, 34, 68), QColor(27, 23, 51), QColor(17, 14, 36)};
+const QColor COLOR_MONTANA[4] = {QColor(58, 44, 79), QColor(42, 34, 68), QColor(27, 23, 51),
+                                 QColor(17, 14, 36)};
 
 FondoNocturno::FondoNocturno(QWidget *parent) : QWidget(parent)
 {
@@ -94,9 +95,12 @@ void FondoNocturno::construirEscena()
     QPainter pintor(&escena);
     pintor.setRenderHint(QPainter::Antialiasing);
 
-    EstiloVisual::paisaje(pintor, QRectF(0,0,w,h), 1);
-    QLinearGradient oscuridad(0,0,w,0); oscuridad.setColorAt(0,QColor("#0a1724")); oscuridad.setColorAt(.47,QColor(10,23,36,190)); oscuridad.setColorAt(1,QColor(10,23,36,10));
-    pintor.fillRect(0,0,w,h,oscuridad);
+    EstiloVisual::paisaje(pintor, QRectF(0, 0, w, h), 1);
+    QLinearGradient oscuridad(0, 0, w, 0);
+    oscuridad.setColorAt(0, QColor("#0a1724"));
+    oscuridad.setColorAt(.47, QColor(10, 23, 36, 190));
+    oscuridad.setColorAt(1, QColor(10, 23, 36, 10));
+    pintor.fillRect(0, 0, w, h, oscuridad);
     pintor.end();
 
     primerPlano = QPixmap(w, h);
@@ -145,10 +149,14 @@ void FondoNocturno::dibujarReflector(QPainter &pintor, double x, double y)
 void FondoNocturno::dibujarHelicoptero(QPainter &pintor, double x, double y)
 {
     pintor.save();
-    pintor.translate(x,y); pintor.scale(3.2,3.2); pintor.rotate(-5);
-    Helicoptero modelo; modelo.setSkin(EstiloVisual::skin());
-    for(int i=0;i<int(tiempo*30)%20;i++) modelo.animarRotor();
-    modelo.paint(&pintor,nullptr,nullptr);
+    pintor.translate(x, y);
+    pintor.scale(3.2, 3.2);
+    pintor.rotate(-5);
+    Helicoptero modelo;
+    modelo.setSkin(EstiloVisual::skin());
+    for (int i = 0; i < int(tiempo * 30) % 20; i++)
+        modelo.animarRotor();
+    modelo.paint(&pintor, nullptr, nullptr);
     pintor.restore();
 }
 

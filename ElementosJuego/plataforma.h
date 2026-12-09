@@ -15,6 +15,8 @@ public:
 
     void agregarCivil(Civil *civil);
     Civil *subirCivil();
+    Civil *civilTocado(QGraphicsItem *bala);
+    void quitarCivil(Civil *civil);
     int civilesEsperando();
     void animar();
     bool estaEncima(double x, double patas);

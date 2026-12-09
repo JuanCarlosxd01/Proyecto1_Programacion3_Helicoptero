@@ -9,6 +9,7 @@ public:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     void mover();
     bool listaParaDisparar(double objetivoX, double objetivoY);
+
 private:
     friend class VistaJuego;
     double origenY;

@@ -14,10 +14,12 @@ INCLUDEPATH += \
 
 SOURCES += \
         ArchivosYPantallas/audiomanager.cpp \
+        ArchivosYPantallas/partidaguardada.cpp \
         ArchivosYPantallas/cuentausuario.cpp \
         ArchivosYPantallas/dialogoconfiguracion.cpp \
         ArchivosYPantallas/dialogocuenta.cpp \
         ElementosJuego/naveenemiga.cpp \
+        ElementosJuego/particula.cpp \
         ArchivosYPantallas/fondonocturno.cpp \
         ArchivosYPantallas/fuentes.cpp \
         ArchivosYPantallas/gestorarchivos.cpp \
@@ -56,6 +58,8 @@ HEADERS += \
     ArchivosYPantallas/estilovisual.h \
     ArchivosYPantallas/partidaguardada.h \
     ElementosJuego/naveenemiga.h \
+    ElementosJuego/particula.h \
+    ElementosJuego/estrella.h \
     ArchivosYPantallas/fondonocturno.h \
     ArchivosYPantallas/fuentes.h \
     ArchivosYPantallas/gestorarchivos.h \

@@ -1,5 +1,6 @@
 #include "helicoptero.h"
 #include <QPainter>
+#include <cmath>
 #include "estilovisual.h"
 
 const double DT = 0.016;
@@ -27,69 +28,91 @@ Helicoptero::Helicoptero()
 
 QRectF Helicoptero::boundingRect() const
 {
-    return QRectF(-48, -20, 90, 39);
+    return QRectF(-52, -24, 98, 44);
 }
 
 void Helicoptero::paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *)
 {
-    QColor cuerpo = EstiloVisual::colorSkin(skin);
-    QColor borde("#c7e0e9");
-    painter->setRenderHint(QPainter::Antialiasing);
+    QColor cuerpo(28, 30, 34);
+    QColor detalle(52, 56, 62);
+    QColor borde(78, 84, 92);
+    QColor vidrio(70, 96, 112);
+    QColor franja = EstiloVisual::colorSkin(skin);
     if (estado == DESTRUIDO) {
-        cuerpo = QColor(58, 52, 60);
-        borde = QColor(85, 78, 86);
+        cuerpo = QColor(45, 40, 40);
+        detalle = QColor(60, 54, 54);
+        vidrio = QColor(40, 40, 44);
+        franja = QColor(70, 60, 60);
     }
 
+    painter->setRenderHint(QPainter::Antialiasing);
     painter->setPen(QPen(borde, 1));
+
+    QPolygonF cola;
+    cola << QPointF(-14, -5) << QPointF(-44, -7) << QPointF(-44, -2) << QPointF(-14, 3);
     painter->setBrush(cuerpo);
-    QLinearGradient metal(0,-12,0,12);
-    metal.setColorAt(0,cuerpo.lighter(150)); metal.setColorAt(.45,cuerpo); metal.setColorAt(1,cuerpo.darker(180));
-    painter->setBrush(metal); QPainterPath cola;
-    cola.moveTo(-15,-5); cola.lineTo(-39,-8); cola.lineTo(-45,-13); cola.lineTo(-42,3); cola.lineTo(-15,6); cola.closeSubpath(); painter->drawPath(cola);
-    QPainterPath fuselaje; fuselaje.moveTo(-20,4); fuselaje.cubicTo(-24,-9,-8,-13,4,-12); fuselaje.cubicTo(23,-12,30,-2,25,7); fuselaje.cubicTo(20,12,-10,13,-20,4); fuselaje.closeSubpath(); painter->drawPath(fuselaje);
-    QLinearGradient cristal(0,-9,12,8); cristal.setColorAt(0,QColor("#b9edff")); cristal.setColorAt(1,QColor("#163951")); painter->setBrush(cristal);
-    painter->drawRoundedRect(QRectF(3,-9,17,12),4,4);
-    painter->drawRoundedRect(QRectF(-12,-8,11,9),2,2);
-    painter->setPen(QPen(QColor("#163242"),1)); painter->drawLine(9,-8,12,3);
-    painter->setPen(Qt::NoPen); painter->setBrush(QColor("#f7f7ef")); painter->drawRect(-13,5,12,2);
-    painter->drawRect(-8,2,2,8);
-    painter->setBrush(QColor("#72ffd3")); painter->drawEllipse(QPointF(23,6),2,2);
+    painter->drawPolygon(cola);
+
+    QPolygonF aleta;
+    aleta << QPointF(-36, -6) << QPointF(-45, -18) << QPointF(-41, -18) << QPointF(-31, -6);
+    painter->drawPolygon(aleta);
+    painter->drawRect(QRectF(-41, -2, 9, 2));
+
+    QPolygonF fuselaje;
+    fuselaje << QPointF(-16, -6) << QPointF(-6, -11) << QPointF(14, -11) << QPointF(30, -4) << QPointF(35, 2)
+             << QPointF(28, 7) << QPointF(-14, 7);
+    painter->drawPolygon(fuselaje);
+
+    QPolygonF cabina;
+    cabina << QPointF(2, -10) << QPointF(8, -16) << QPointF(17, -16) << QPointF(27, -5) << QPointF(2, -5);
+    painter->setBrush(vidrio);
+    painter->drawPolygon(cabina);
+    painter->drawLine(QPointF(13, -16), QPointF(13, -5));
+
+    painter->setBrush(detalle);
+    painter->drawRect(QRectF(-10, -15, 12, 5));
+    painter->drawRect(QRectF(-1, -20, 3, 5));
+    painter->drawRect(QRectF(-6, 0, 16, 3));
+    painter->drawRoundedRect(QRectF(-4, 3, 12, 5), 2, 2);
+
+    painter->drawEllipse(QPointF(31, 7), 3, 3);
+    painter->setPen(QPen(detalle, 2));
+    painter->drawLine(QPointF(32, 8), QPointF(41, 8));
 
     painter->setPen(Qt::NoPen);
-    painter->setBrush(cuerpo.lighter(130));
-    painter->drawRect(-14, 2, 16, 3);
+    painter->setBrush(franja);
+    painter->drawRect(QRectF(-28, -4, 12, 2));
 
     painter->setPen(QPen(borde, 2));
-    painter->drawLine(-10, 10, -12, 16);
-    painter->drawLine(10, 10, 12, 16);
-    painter->drawLine(-16, 16, 18, 16);
-    painter->drawLine(0, -10, 0, -14);
+    painter->drawLine(QPointF(-6, 7), QPointF(-8, 13));
+    painter->drawLine(QPointF(20, 7), QPointF(21, 13));
+    painter->setBrush(detalle);
+    painter->drawEllipse(QPointF(-8, 14), 2, 2);
+    painter->drawEllipse(QPointF(21, 14), 2, 2);
 
     if (estado != DESTRUIDO) {
-        painter->save();
-        painter->translate(0, -14);
-        painter->rotate(giroRotor * 18.0);
-        painter->setPen(QPen(QColor(239, 230, 214, 210), 2));
-        painter->drawLine(-35, 0, 35, 0);
-        painter->setPen(QPen(QColor(185, 178, 207, 105), 1));
-        painter->drawLine(-28, -3, 28, -3);
-        painter->drawLine(-28, 3, 28, 3);
-        painter->restore();
+        double largo = 40 * fabs(cos(giroRotor * 0.35));
+        if (largo < 4)
+            largo = 4;
+        painter->setPen(QPen(QColor(150, 156, 165, 60), 1));
+        painter->drawLine(QPointF(-38, -21), QPointF(42, -21));
+        painter->setPen(QPen(QColor(15, 15, 18), 3));
+        painter->drawLine(QPointF(2 - largo, -21), QPointF(2 + largo, -21));
 
         painter->save();
-        painter->translate(-42, -8);
-        painter->rotate(giroRotor * 45.0);
-        painter->setPen(QPen(QColor(239, 230, 214), 1.5));
-        painter->drawLine(-5, 0, 5, 0);
-        painter->drawLine(0, -5, 0, 5);
+        painter->translate(-43, -12);
+        painter->rotate(giroRotor * 40.0);
+        painter->setPen(QPen(QColor(15, 15, 18), 2));
+        painter->drawLine(QPointF(-6, 0), QPointF(6, 0));
+        painter->drawLine(QPointF(0, -6), QPointF(0, 6));
         painter->restore();
 
         if (salud < 40 && (giroRotor % 6) < 3) {
             painter->setPen(Qt::NoPen);
             painter->setBrush(QColor(255, 105, 35, 190));
-            painter->drawEllipse(-22, -18, 9, 8);
+            painter->drawEllipse(QRectF(-12, -19, 9, 8));
             painter->setBrush(QColor(255, 205, 65, 210));
-            painter->drawEllipse(-20, -16, 5, 5);
+            painter->drawEllipse(QRectF(-10, -17, 5, 5));
         }
     }
 }
@@ -140,16 +163,22 @@ void Helicoptero::actualizar(double gravedad, double vientoX, double vientoY, do
     velocidadX = velocidadX - velocidadX * ROCE_X * DT;
     velocidadY = velocidadY - velocidadY * ROCE_Y * DT;
 
-    if (velocidadX > VELOCIDAD_MAX_X) velocidadX = VELOCIDAD_MAX_X;
-    if (velocidadX < -VELOCIDAD_MAX_X) velocidadX = -VELOCIDAD_MAX_X;
-    if (velocidadY > VELOCIDAD_MAX_Y) velocidadY = VELOCIDAD_MAX_Y;
-    if (velocidadY < -VELOCIDAD_MAX_Y) velocidadY = -VELOCIDAD_MAX_Y;
+    if (velocidadX > VELOCIDAD_MAX_X)
+        velocidadX = VELOCIDAD_MAX_X;
+    if (velocidadX < -VELOCIDAD_MAX_X)
+        velocidadX = -VELOCIDAD_MAX_X;
+    if (velocidadY > VELOCIDAD_MAX_Y)
+        velocidadY = VELOCIDAD_MAX_Y;
+    if (velocidadY < -VELOCIDAD_MAX_Y)
+        velocidadY = -VELOCIDAD_MAX_Y;
 
     moveBy(velocidadX * DT, velocidadY * DT);
 
     double anguloObjetivo = velocidadX * 0.06 + velocidadY * 0.035;
-    if (anguloObjetivo > 24) anguloObjetivo = 24;
-    if (anguloObjetivo < -24) anguloObjetivo = -24;
+    if (anguloObjetivo > 24)
+        anguloObjetivo = 24;
+    if (anguloObjetivo < -24)
+        anguloObjetivo = -24;
     angulo = angulo + (anguloObjetivo - angulo) * 0.1;
     setRotation(angulo);
 
@@ -202,11 +231,21 @@ void Helicoptero::recibirDanio(int danio)
     }
 }
 
-void Helicoptero::repostar(double cantidad)
+void Helicoptero::repostar(double cantidad, double limite)
 {
     combustible = combustible + cantidad;
-    if (combustible > 100)
-        combustible = 100;
+    if (combustible > limite)
+        combustible = limite;
+}
+
+void Helicoptero::frenarX()
+{
+    velocidadX = 0;
+}
+
+void Helicoptero::frenarY()
+{
+    velocidadY = 0;
 }
 
 void Helicoptero::reparar(int cantidad)

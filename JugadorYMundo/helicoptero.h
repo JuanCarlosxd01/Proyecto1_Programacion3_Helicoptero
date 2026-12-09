@@ -13,14 +13,24 @@ public:
     QRectF boundingRect() const override;
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
 
-    void setSkin(int valor) { skin = qBound(0, valor, 3); update(); }
-    void animarRotor() { giroRotor++; update(); }
+    void setSkin(int valor)
+    {
+        skin = qBound(0, valor, 3);
+        update();
+    }
+    void animarRotor()
+    {
+        giroRotor++;
+        update();
+    }
     void reiniciar(double x, double y, double combustibleInicial);
     void actualizar(double gravedad, double vientoX, double vientoY, double gasto);
     void revisarSuelo(double ySuelo, double tolerancia);
     void rebotar(int dirX, int dirY);
     void recibirDanio(int danio);
-    void repostar(double cantidad);
+    void repostar(double cantidad, double limite);
+    void frenarX();
+    void frenarY();
     void reparar(int cantidad);
 
     void setSubiendo(bool valor);

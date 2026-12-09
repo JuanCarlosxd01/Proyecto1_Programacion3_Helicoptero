@@ -8,8 +8,9 @@
 MenuPrincipal::MenuPrincipal(QWidget *parent) : FondoNocturno(parent)
 {
     QLabel *titulo = crearEtiqueta("HELICOPTER RESCUE", Fuentes::titulo(65), COLOR_HUESO);
-    QLabel *bajada = crearEtiqueta("Rescata a los civiles atrapados en la zona de guerra antes de que se acabe el tiempo.",
-                                   Fuentes::texto(17), COLOR_LAVANDA);
+    QLabel *bajada =
+        crearEtiqueta("Rescata a los civiles atrapados en la zona de guerra antes de que se acabe el tiempo.",
+                      Fuentes::texto(17), COLOR_LAVANDA);
     bajada->setWordWrap(true);
     bajada->setFixedWidth(370);
 
@@ -23,7 +24,8 @@ MenuPrincipal::MenuPrincipal(QWidget *parent) : FondoNocturno(parent)
     OpcionMenu *botonConfiguracion = new OpcionMenu("CONFIGURACIÓN", this);
     OpcionMenu *botonSalir = new OpcionMenu("SALIR", this);
 
-    QLabel *ayuda = crearEtiqueta("Flechas para elegir, Enter para confirmar", Fuentes::texto(13), COLOR_APAGADO);
+    QLabel *ayuda =
+        crearEtiqueta("Flechas para elegir, Enter para confirmar", Fuentes::texto(13), COLOR_APAGADO);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(72 - OpcionMenu::SANGRIA, 22, 40, 18);

@@ -31,7 +31,10 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
     resize(1280, 800);
     QShortcut *pantallaCompleta = new QShortcut(QKeySequence(Qt::Key_F11), this);
     connect(pantallaCompleta, &QShortcut::activated, this, [this]() {
-        if (isFullScreen()) showNormal(); else showFullScreen();
+        if (isFullScreen())
+            showNormal();
+        else
+            showFullScreen();
     });
     nivelActual = 1;
     invitadoActual = true;
@@ -56,8 +59,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(pantallas);
 
-    connect(menu,&MenuPrincipal::personalizacion,this,&VentanaPrincipal::abrirPersonalizacion);
-    connect(menu,&MenuPrincipal::continuarDirecto,this,&VentanaPrincipal::continuarDirecto);
+    connect(menu, &MenuPrincipal::personalizacion, this, &VentanaPrincipal::abrirPersonalizacion);
+    connect(menu, &MenuPrincipal::continuarDirecto, this, &VentanaPrincipal::continuarDirecto);
     connect(menu, SIGNAL(jugar()), this, SLOT(mostrarSeleccion()));
     connect(menu, SIGNAL(instrucciones()), this, SLOT(mostrarInstrucciones()));
     connect(menu, SIGNAL(records()), this, SLOT(mostrarRecords()));
@@ -69,7 +72,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QWidget(parent)
     connect(instrucciones, SIGNAL(volver()), this, SLOT(mostrarMenu()));
     connect(records, SIGNAL(volver()), this, SLOT(mostrarMenu()));
     connect(seleccion, SIGNAL(volver()), this, SLOT(mostrarMenu()));
-    connect(seleccion, SIGNAL(iniciarNivel(int,QString)), this, SLOT(jugarNivel(int,QString)));
+    connect(seleccion, SIGNAL(iniciarNivel(int, QString)), this, SLOT(jugarNivel(int, QString)));
     connect(seleccion, SIGNAL(continuarPartida(QString)), this, SLOT(continuarPartida(QString)));
 
     connect(juego, SIGNAL(volverAlMenu()), this, SLOT(salirDelJuego()));
@@ -90,7 +93,8 @@ void VentanaPrincipal::abrirConfiguracion()
 bool VentanaPrincipal::abrirCuenta()
 {
     DialogoCuenta dialogo(this);
-    if (dialogo.exec() != QDialog::Accepted) return false;
+    if (dialogo.exec() != QDialog::Accepted)
+        return false;
     pilotoActual = dialogo.usuario();
     invitadoActual = dialogo.esInvitado();
     return true;
@@ -98,7 +102,8 @@ bool VentanaPrincipal::abrirCuenta()
 
 void VentanaPrincipal::iniciarModoLibre()
 {
-    if (pilotoActual.isEmpty() && !abrirCuenta()) return;
+    if (pilotoActual.isEmpty() && !abrirCuenta())
+        return;
     nivelActual = 3;
     pantallas->setCurrentWidget(juego);
     juego->iniciarLibre(pilotoActual);
@@ -114,7 +119,8 @@ void VentanaPrincipal::mostrarMenu()
 
 void VentanaPrincipal::mostrarSeleccion()
 {
-    if (pilotoActual.isEmpty() && !abrirCuenta()) return;
+    if (pilotoActual.isEmpty() && !abrirCuenta())
+        return;
     seleccion->preparar(pilotoActual);
     pantallas->setCurrentWidget(seleccion);
 }
@@ -148,16 +154,16 @@ void VentanaPrincipal::continuarPartida(QString piloto)
         pilotoActual = piloto;
         pantallas->setCurrentWidget(juego);
         if (juego->getVista()->cargarEstado(piloto)) {
-            nivelActual=juego->getVista()->getNivel()->numero;
+            nivelActual = juego->getVista()->getNivel()->numero;
             AudioManager::instancia()->reproducirMusicaNivel(nivelActual);
             return;
         }
         mostrarMenu();
-        QMessageBox::warning(this,"Partida guardada","No se pudo restaurar el archivo de partida.");
+        QMessageBox::warning(this, "Partida guardada", "No se pudo restaurar el archivo de partida.");
         return;
     }
     if (!archivos.cargarPartida(piloto, nivel, rescatados, salud, combustible, tiempo, puntos)) {
-        QMessageBox::information(this,"Continuar misión","Este piloto no tiene una partida guardada.");
+        QMessageBox::information(this, "Continuar misión", "Este piloto no tiene una partida guardada.");
         return;
     }
     pilotoActual = piloto;
@@ -189,14 +195,13 @@ void VentanaPrincipal::finalizarPartida()
         jugador.registrarPartida(nivelActual, vista->getGano(), vista->getPuntaje());
         archivos.guardarJugador(jugador);
     }
-    if (vista->getGano()) AudioManager::instancia()->reproducirEfecto("victoria.mp3");
-    else AudioManager::instancia()->reproducirEfecto("you_lose_sound.mp3");
 
     resultado->mostrar(vista->getGano(), vista->getMotivo(), nivelActual,
                        vista->getModoLibre() ? "Modo Libre" : vista->getNivel()->nombre,
-                       vista->getRescatados(), vista->getModoLibre() ? 0 : vista->getNivel()->metaCiviles, vista->getPuntaje(),
-                       vista->getSegundos(), vista->getDerribos(), vista->getImpactos(), vista->getSalud(),
-                       vista->getBitacora());
+                       vista->getRescatados(), vista->getModoLibre() ? 0 : vista->getNivel()->metaCiviles,
+                       vista->getPuntaje(), vista->getSegundos(), vista->getDerribos(), vista->getImpactos(),
+                       vista->getSalud(), vista->getBitacora(), vista->getCivilesMuertos(),
+                       vista->getCivilesPerdidos());
     pantallas->setCurrentWidget(resultado);
 }
 
@@ -207,20 +212,34 @@ void VentanaPrincipal::siguienteNivel()
 
 void VentanaPrincipal::reintentarNivel()
 {
-    if(juego->getVista()->getModoLibre()) iniciarModoLibre(); else jugarNivel(nivelActual, pilotoActual);
+    if (juego->getVista()->getModoLibre())
+        iniciarModoLibre();
+    else
+        jugarNivel(nivelActual, pilotoActual);
 }
 
 void VentanaPrincipal::closeEvent(QCloseEvent *event)
 {
-    if(pantallas->currentWidget()==juego && juego->getVista()->enCurso()){
-        VistaJuego *v=juego->getVista();
-        if(v->enCuentaRegresiva()){event->ignore();return;}
+    if (pantallas->currentWidget() == juego && juego->getVista()->enCurso()) {
+        VistaJuego *v = juego->getVista();
+        if (v->enCuentaRegresiva()) {
+            event->ignore();
+            return;
+        }
         v->pausar();
-        QMessageBox box(QMessageBox::Question,"Cerrar juego","¿Guardar la misión antes de cerrar?",QMessageBox::Save|QMessageBox::Discard|QMessageBox::Cancel,this);
-        int r=box.exec();
-        if(r==QMessageBox::Cancel){v->reanudar();event->ignore();return;}
-        if(r==QMessageBox::Save && !v->guardarPartida()){
-            QMessageBox::warning(this,"Guardar","No se pudo guardar la misión.");v->reanudar();event->ignore();return;
+        QMessageBox box(QMessageBox::Question, "Cerrar juego", "¿Guardar la misión antes de cerrar?",
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+        int r = box.exec();
+        if (r == QMessageBox::Cancel) {
+            v->reanudar();
+            event->ignore();
+            return;
+        }
+        if (r == QMessageBox::Save && !v->guardarPartida()) {
+            QMessageBox::warning(this, "Guardar", "No se pudo guardar la misión.");
+            v->reanudar();
+            event->ignore();
+            return;
         }
     }
     juego->detener();
@@ -229,45 +248,94 @@ void VentanaPrincipal::closeEvent(QCloseEvent *event)
 
 void VentanaPrincipal::continuarDirecto()
 {
-    if(pilotoActual.isEmpty() && !abrirCuenta())return;
+    if (pilotoActual.isEmpty() && !abrirCuenta())
+        return;
     continuarPartida(pilotoActual);
 }
 
 namespace {
-class VistaPersonalizacion : public QWidget {
+class VistaPersonalizacion : public QWidget
+{
 public:
-    int skin=0,tema=0;
-    explicit VistaPersonalizacion(QWidget *p):QWidget(p){setMinimumSize(490,260);}
+    int skin = 0, tema = 0;
+    explicit VistaPersonalizacion(QWidget *p) : QWidget(p) { setMinimumSize(490, 260); }
+
 protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter p(this); p.setRenderHint(QPainter::Antialiasing);
-        EstiloVisual::paisaje(p,QRectF(rect()),tema==0?1:tema);
-        p.setPen(QPen(QColor("#65dccc"),2));p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(rect()).adjusted(2,2,-2,-2),10,10);
-        p.save();p.translate(width()*.52,height()*.48);p.scale(4.4,4.4);
-        Helicoptero heli;heli.setSkin(skin);heli.paint(&p,nullptr,nullptr);p.restore();
-        p.setFont(QFont("Sans Serif",11,QFont::DemiBold));p.setPen(QColor("#e4f4ff"));
-        p.drawText(QRect(15,height()-37,width()-30,24),Qt::AlignLeft,"VISTA PREVIA  /  HANGAR");
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        EstiloVisual::paisaje(p, QRectF(rect()), tema == 0 ? 1 : tema);
+        p.setPen(QPen(QColor("#65dccc"), 2));
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(QRectF(rect()).adjusted(2, 2, -2, -2), 10, 10);
+        p.save();
+        p.translate(width() * .52, height() * .48);
+        p.scale(4.4, 4.4);
+        Helicoptero heli;
+        heli.setSkin(skin);
+        heli.paint(&p, nullptr, nullptr);
+        p.restore();
+        p.setFont(QFont("Sans Serif", 11, QFont::DemiBold));
+        p.setPen(QColor("#e4f4ff"));
+        p.drawText(QRect(15, height() - 37, width() - 30, 24), Qt::AlignLeft, "VISTA PREVIA  /  HANGAR");
     }
 };
 }
 
 void VentanaPrincipal::abrirPersonalizacion()
 {
-    QDialog d(this);d.setWindowTitle("Hangar de personalización");d.setMinimumWidth(560);d.setStyleSheet(EstiloVisual::estiloDialogo());
-    QVBoxLayout *l=new QVBoxLayout(&d);l->setContentsMargins(24,24,24,24);l->setSpacing(12);
-    QLabel *title=new QLabel("HANGAR  /  PERSONALIZACIÓN",&d);title->setStyleSheet("font-size:23px;font-weight:bold;color:#76e2d0;");l->addWidget(title);
-    VistaPersonalizacion *preview=new VistaPersonalizacion(&d);preview->skin=EstiloVisual::skin();preview->tema=EstiloVisual::fondo();l->addWidget(preview);
-    QComboBox *skins=new QComboBox(&d);skins->addItem("01 • Rescate naranja");skins->addItem("02 • Táctico jade");
-    skins->addItem("03 • Ártico plateado");skins->addItem("04 • Eclipse violeta");skins->setCurrentIndex(preview->skin);
-    QComboBox *fondos=new QComboBox(&d);fondos->addItem("Automático según misión");fondos->addItem("Ciudad nocturna");
-    fondos->addItem("Valle del bosque");fondos->addItem("Tormenta");fondos->addItem("Atardecer industrial");fondos->setCurrentIndex(preview->tema);
-    l->addWidget(new QLabel("DISEÑO DEL HELICÓPTERO",&d));l->addWidget(skins);
-    l->addWidget(new QLabel("PAISAJE DE LA MISIÓN",&d));l->addWidget(fondos);
-    connect(skins,&QComboBox::currentIndexChanged,preview,[preview](int v){preview->skin=v;preview->update();});
-    connect(fondos,&QComboBox::currentIndexChanged,preview,[preview](int v){preview->tema=v;preview->update();});
-    QHBoxLayout *botones=new QHBoxLayout;QPushButton *cancelar=new QPushButton("Cancelar",&d),*aplicar=new QPushButton("Aplicar diseño",&d);
-    botones->addWidget(cancelar);botones->addWidget(aplicar);l->addLayout(botones);
-    connect(cancelar,&QPushButton::clicked,&d,&QDialog::reject);connect(aplicar,&QPushButton::clicked,&d,&QDialog::accept);
-    if(d.exec()==QDialog::Accepted){QSettings s("HelicopterRescue","HelicopterRescue");s.setValue("visual/skin",skins->currentIndex());s.setValue("visual/fondo",fondos->currentIndex());s.sync();menu->update();}
+    QDialog d(this);
+    d.setWindowTitle("Hangar de personalización");
+    d.setMinimumWidth(560);
+    d.setStyleSheet(EstiloVisual::estiloDialogo());
+    QVBoxLayout *l = new QVBoxLayout(&d);
+    l->setContentsMargins(24, 24, 24, 24);
+    l->setSpacing(12);
+    QLabel *title = new QLabel("HANGAR  /  PERSONALIZACIÓN", &d);
+    title->setStyleSheet("font-size:23px;font-weight:bold;color:#76e2d0;");
+    l->addWidget(title);
+    VistaPersonalizacion *preview = new VistaPersonalizacion(&d);
+    preview->skin = EstiloVisual::skin();
+    preview->tema = EstiloVisual::fondo();
+    l->addWidget(preview);
+    QComboBox *skins = new QComboBox(&d);
+    skins->addItem("01 • Negro con franja naranja");
+    skins->addItem("02 • Negro con franja jade");
+    skins->addItem("03 • Negro con franja plateada");
+    skins->addItem("04 • Negro con franja violeta");
+    skins->setCurrentIndex(preview->skin);
+    QComboBox *fondos = new QComboBox(&d);
+    fondos->addItem("Automático según misión");
+    fondos->addItem("Ciudad nocturna");
+    fondos->addItem("Valle del bosque");
+    fondos->addItem("Tormenta");
+    fondos->addItem("Atardecer industrial");
+    fondos->setCurrentIndex(preview->tema);
+    l->addWidget(new QLabel("DISEÑO DEL HELICÓPTERO", &d));
+    l->addWidget(skins);
+    l->addWidget(new QLabel("PAISAJE DE LA MISIÓN", &d));
+    l->addWidget(fondos);
+    connect(skins, &QComboBox::currentIndexChanged, preview, [preview](int v) {
+        preview->skin = v;
+        preview->update();
+    });
+    connect(fondos, &QComboBox::currentIndexChanged, preview, [preview](int v) {
+        preview->tema = v;
+        preview->update();
+    });
+    QHBoxLayout *botones = new QHBoxLayout;
+    QPushButton *cancelar = new QPushButton("Cancelar", &d), *aplicar = new QPushButton("Aplicar diseño", &d);
+    botones->addWidget(cancelar);
+    botones->addWidget(aplicar);
+    l->addLayout(botones);
+    connect(cancelar, &QPushButton::clicked, &d, &QDialog::reject);
+    connect(aplicar, &QPushButton::clicked, &d, &QDialog::accept);
+    if (d.exec() == QDialog::Accepted) {
+        QSettings s("HelicopterRescue", "HelicopterRescue");
+        s.setValue("visual/skin", skins->currentIndex());
+        s.setValue("visual/fondo", fondos->currentIndex());
+        s.sync();
+        menu->update();
+    }
 }

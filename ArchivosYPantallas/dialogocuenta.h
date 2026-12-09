@@ -14,6 +14,7 @@ private slots:
     void registrar();
     void ingresar();
     void invitado();
+
 private:
     QLineEdit *campoUsuario;
     QLineEdit *campoClave;

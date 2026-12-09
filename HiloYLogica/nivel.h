@@ -33,6 +33,7 @@ public:
     bool hayMisiles;
     int misilesPorOleada;
     double intervaloOleada;
+    int balasIniciales;
 
     QColor colorCielo;
     QColor colorHorizonte;

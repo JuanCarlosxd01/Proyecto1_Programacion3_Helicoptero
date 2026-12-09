@@ -5,15 +5,13 @@
 #include <QPainterPath>
 #include <QFontMetrics>
 
-Tecla::Tecla(const QString &texto, QWidget *parent)
-    : QWidget(parent), texto(texto), flecha(Ninguna)
+Tecla::Tecla(const QString &texto, QWidget *parent) : QWidget(parent), texto(texto), flecha(Ninguna)
 {
     QFontMetrics fm(Fuentes::textoFuerte(14));
     setFixedSize(qMax(34, fm.horizontalAdvance(texto) + 22), 34);
 }
 
-Tecla::Tecla(Flecha flecha, QWidget *parent)
-    : QWidget(parent), flecha(flecha)
+Tecla::Tecla(Flecha flecha, QWidget *parent) : QWidget(parent), flecha(flecha)
 {
     setFixedSize(34, 34);
 }
@@ -47,20 +45,28 @@ void Tecla::paintEvent(QPaintEvent *)
     const qreal k = 5.5;
     QPainterPath tri;
     switch (flecha) {
-    case Arriba:
-        tri.moveTo(c.x(), c.y() - k); tri.lineTo(c.x() + k, c.y() + k * 0.6); tri.lineTo(c.x() - k, c.y() + k * 0.6);
-        break;
-    case Abajo:
-        tri.moveTo(c.x(), c.y() + k); tri.lineTo(c.x() + k, c.y() - k * 0.6); tri.lineTo(c.x() - k, c.y() - k * 0.6);
-        break;
-    case Izquierda:
-        tri.moveTo(c.x() - k, c.y()); tri.lineTo(c.x() + k * 0.6, c.y() - k); tri.lineTo(c.x() + k * 0.6, c.y() + k);
-        break;
-    case Derecha:
-        tri.moveTo(c.x() + k, c.y()); tri.lineTo(c.x() - k * 0.6, c.y() - k); tri.lineTo(c.x() - k * 0.6, c.y() + k);
-        break;
-    default:
-        break;
+        case Arriba:
+            tri.moveTo(c.x(), c.y() - k);
+            tri.lineTo(c.x() + k, c.y() + k * 0.6);
+            tri.lineTo(c.x() - k, c.y() + k * 0.6);
+            break;
+        case Abajo:
+            tri.moveTo(c.x(), c.y() + k);
+            tri.lineTo(c.x() + k, c.y() - k * 0.6);
+            tri.lineTo(c.x() - k, c.y() - k * 0.6);
+            break;
+        case Izquierda:
+            tri.moveTo(c.x() - k, c.y());
+            tri.lineTo(c.x() + k * 0.6, c.y() - k);
+            tri.lineTo(c.x() + k * 0.6, c.y() + k);
+            break;
+        case Derecha:
+            tri.moveTo(c.x() + k, c.y());
+            tri.lineTo(c.x() - k * 0.6, c.y() - k);
+            tri.lineTo(c.x() - k * 0.6, c.y() + k);
+            break;
+        default:
+            break;
     }
     tri.closeSubpath();
     p.setPen(Qt::NoPen);

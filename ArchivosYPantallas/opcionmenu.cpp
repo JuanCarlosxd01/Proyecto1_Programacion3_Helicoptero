@@ -6,8 +6,7 @@
 #include <QKeyEvent>
 #include <QFontMetrics>
 
-OpcionMenu::OpcionMenu(const QString &texto, QWidget *parent)
-    : QAbstractButton(parent)
+OpcionMenu::OpcionMenu(const QString &texto, QWidget *parent) : QAbstractButton(parent)
 {
     setText(texto);
     setFont(Fuentes::textoFuerte(17));
@@ -44,19 +43,19 @@ void OpcionMenu::focusOutEvent(QFocusEvent *event)
 void OpcionMenu::keyPressEvent(QKeyEvent *event)
 {
     switch (event->key()) {
-    case Qt::Key_Return:
-    case Qt::Key_Enter:
-    case Qt::Key_Space:
-        animateClick();
-        break;
-    case Qt::Key_Down:
-        focusNextChild();
-        break;
-    case Qt::Key_Up:
-        focusPreviousChild();
-        break;
-    default:
-        QAbstractButton::keyPressEvent(event);
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+        case Qt::Key_Space:
+            animateClick();
+            break;
+        case Qt::Key_Down:
+            focusNextChild();
+            break;
+        case Qt::Key_Up:
+            focusPreviousChild();
+            break;
+        default:
+            QAbstractButton::keyPressEvent(event);
     }
 }
 
@@ -67,16 +66,21 @@ void OpcionMenu::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::TextAntialiasing);
 
     const bool activa = hasFocus() || underMouse();
-    QRectF r=rect().adjusted(2,2,-2,-2);
-    QLinearGradient g(r.topLeft(),r.bottomRight());
+    QRectF r = rect().adjusted(2, 2, -2, -2);
+    QLinearGradient g(r.topLeft(), r.bottomRight());
     g.setColorAt(0, activa ? QColor("#226479") : QColor("#173245"));
     g.setColorAt(1, activa ? QColor("#174755") : QColor("#102536"));
-    p.setPen(QPen(activa?QColor("#70e6d0"):QColor("#36586b"),1));
-    p.setBrush(isDown()?QBrush(QColor("#2b847d")):QBrush(g)); p.drawRoundedRect(r,8,8);
-    p.setPen(Qt::NoPen); p.setBrush(activa?QColor("#76e9d2"):QColor("#64869b"));
-    p.drawRoundedRect(QRectF(15,r.center().y()-8,4,16),2,2);
-    p.setFont(font()); p.setPen(QColor("#e9f5fc"));
-    p.drawText(rect().adjusted(32,0,-27,0), Qt::AlignVCenter|Qt::AlignLeft,text());
-    p.setPen(QPen(activa?QColor("#b4fff2"):QColor("#658798"),2)); int x=width()-18,y=height()/2;
-    p.drawLine(x-4,y-4,x,y);p.drawLine(x,y,x-4,y+4);
+    p.setPen(QPen(activa ? QColor("#70e6d0") : QColor("#36586b"), 1));
+    p.setBrush(isDown() ? QBrush(QColor("#2b847d")) : QBrush(g));
+    p.drawRoundedRect(r, 8, 8);
+    p.setPen(Qt::NoPen);
+    p.setBrush(activa ? QColor("#76e9d2") : QColor("#64869b"));
+    p.drawRoundedRect(QRectF(15, r.center().y() - 8, 4, 16), 2, 2);
+    p.setFont(font());
+    p.setPen(QColor("#e9f5fc"));
+    p.drawText(rect().adjusted(32, 0, -27, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
+    p.setPen(QPen(activa ? QColor("#b4fff2") : QColor("#658798"), 2));
+    int x = width() - 18, y = height() / 2;
+    p.drawLine(x - 4, y - 4, x, y);
+    p.drawLine(x, y, x - 4, y + 4);
 }

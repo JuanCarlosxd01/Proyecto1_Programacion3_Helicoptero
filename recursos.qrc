@@ -10,10 +10,11 @@
         <file alias="musica_juego.mp3">recursos/audio/musica_juego.mp3</file>
         <file alias="musica_juego_2.mp3">recursos/audio/musica_juego_2.mp3</file>
         <file alias="musica_juego_3.mp3">recursos/audio/musica_juego_3.mp3</file>
-        <file alias="helices_del_heli.mp3">recursos/audio/helices_del_heli.mp3</file>
-        <file alias="helicoptero_llega_al_piso.mp3">recursos/audio/helicoptero_llega_al_piso.mp3</file>
-        <file alias="mayday_mayday.mp3">recursos/audio/mayday_mayday.mp3</file>
-        <file alias="victoria.mp3">recursos/audio/victoria.mp3</file>
-        <file alias="you_lose_sound.mp3">recursos/audio/you_lose_sound.mp3</file>
+        <file alias="aterrizaje.wav">recursos/audio/aterrizaje.wav</file>
+        <file alias="mayday.wav">recursos/audio/mayday.wav</file>
+        <file alias="explosion.wav">recursos/audio/explosion.wav</file>
+        <file alias="victoria.wav">recursos/audio/victoria.wav</file>
+        <file alias="derrota.wav">recursos/audio/derrota.wav</file>
+        <file alias="rotor.wav">recursos/audio/rotor.wav</file>
     </qresource>
-</RCC>
+</RCC>

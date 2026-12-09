@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QMediaPlayer>
 #include <QAudioOutput>
+#include <QSoundEffect>
 
 class AudioManager : public QObject
 {
@@ -12,7 +13,7 @@ public:
     static AudioManager *instancia();
     void reproducirMusicaMenu();
     void reproducirMusicaNivel(int nivel);
-    void reproducirEfecto(const QString &recurso);
+    void reproducirEfecto(const QString &nombre);
     void iniciarRotor();
     void detenerRotor();
     void setVolumenMusica(int volumen);
@@ -23,15 +24,20 @@ public:
     void alternarMuteEfectos();
     bool musicaSilenciada() const;
     bool efectosSilenciados() const;
+
 private:
     explicit AudioManager(QObject *parent = nullptr);
+    QSoundEffect *crearEfecto(QString archivo);
+    void aplicarVolumen();
     void cargarPreferencias();
     QMediaPlayer *musica;
     QAudioOutput *salidaMusica;
-    QMediaPlayer *efectos;
-    QAudioOutput *salidaEfectos;
-    QMediaPlayer *rotor;
-    QAudioOutput *salidaRotor;
+    QSoundEffect *aterrizaje;
+    QSoundEffect *mayday;
+    QSoundEffect *explosion;
+    QSoundEffect *victoria;
+    QSoundEffect *derrota;
+    QSoundEffect *rotor;
     int nivelMusica;
     int nivelEfectos;
     bool muteMusica;
